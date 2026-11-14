@@ -34,6 +34,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="RobOrm.Core, Version=1.0.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\RobOrm.Core.1.0.3\lib\net472\RobOrm.Core.dll</HintPath>
+    </Reference>
     <Reference Include="Castle.Core, Version=5.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc, processorArchitecture=MSIL">
       <HintPath>..\packages\Castle.Core.5.1.1\lib\net462\Castle.Core.dll</HintPath>
     </Reference>
@@ -85,10 +88,6 @@
     <Compile Include="RobOrmTests\RobOrmEntityGenerationTests.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\RobOrm\RobOrm.Core\RobOrm.Core.csproj">
-      <Project>{ff79ecb2-9a11-45ba-be08-e6d4471e7a0f}</Project>
-      <Name>RobOrm.Core</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Robowire\RobowireCore\Robowire.csproj">
       <Project>{1edcbab3-da52-40b1-998b-88f878ff2875}</Project>
       <Name>Robowire</Name>

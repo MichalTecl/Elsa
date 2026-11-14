@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="RobOrm.SqlServer" Version="1.0.3" />
     <PackageReference Include="XlsSerializer.Core" Version="1.0.3" />
   </ItemGroup>
 
@@ -16,8 +17,6 @@
     <ProjectReference Include="..\Elsa.Core.Entities.Commerce\Elsa.Core.Entities.csproj" />
     <ProjectReference Include="..\Elsa.Users\Elsa.Users.csproj" />
     <ProjectReference Include="..\Robowire\Robowire.RoboApi\Robowire.RoboApi.csproj" />
-    <ProjectReference Include="..\RobOrm\RobOrm.Core\RobOrm.Core.csproj" />
-    <ProjectReference Include="..\RobOrm\RobOrm.SqlServer\RobOrm.SqlServer.csproj" />
     <ProjectReference Include="..\Robowire\RobowireCore\Robowire.csproj" />
   </ItemGroup>
 

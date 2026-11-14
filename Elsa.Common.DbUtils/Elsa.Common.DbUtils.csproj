@@ -10,9 +10,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Elsa.Common\Elsa.Common.csproj" />
-    <ProjectReference Include="..\RobOrm\RobOrm.Core\RobOrm.Core.csproj" />
-    <ProjectReference Include="..\RobOrm\RobOrm.SqlServer\RobOrm.SqlServer.csproj" />
     <ProjectReference Include="..\Robowire\RobowireCore\Robowire.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="RobOrm.SqlServer" Version="1.0.3" />
+  </ItemGroup>
 </Project>

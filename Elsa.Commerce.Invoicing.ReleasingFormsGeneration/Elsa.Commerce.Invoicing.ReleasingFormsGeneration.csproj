@@ -9,4 +9,8 @@
     <ProjectReference Include="..\Elsa.Invoicing.Core\Elsa.Invoicing.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="RobOrm.Core" Version="1.0.3" />
+  </ItemGroup>
+
 </Project>

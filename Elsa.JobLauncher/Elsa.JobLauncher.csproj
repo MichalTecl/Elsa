@@ -49,6 +49,15 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="RobOrm.Core, Version=1.0.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\RobOrm.Core.1.0.3\lib\net472\RobOrm.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="RobOrm.SqlServer, Version=1.0.3.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\RobOrm.SqlServer.1.0.3\lib\net472\RobOrm.SqlServer.dll</HintPath>
+    </Reference>
+    <Reference Include="Dapper, Version=2.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Dapper.2.1.35\lib\net461\Dapper.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Web.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Web.Infrastructure.1.0.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
     </Reference>
@@ -160,14 +169,6 @@
     <ProjectReference Include="..\Robowire\Robowire.RoboApi\Robowire.RoboApi.csproj">
       <Project>{895e4a3c-99d4-4e2e-872c-7479140d0cf5}</Project>
       <Name>Robowire.RoboApi</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\RobOrm\RobOrm.Core\RobOrm.Core.csproj">
-      <Project>{ff79ecb2-9a11-45ba-be08-e6d4471e7a0f}</Project>
-      <Name>RobOrm.Core</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\RobOrm\RobOrm.SqlServer\RobOrm.SqlServer.csproj">
-      <Project>{f2986071-08cd-42de-98fa-57e6fce729c5}</Project>
-      <Name>RobOrm.SqlServer</Name>
     </ProjectReference>
     <ProjectReference Include="..\Robowire\RobowireCore\Robowire.csproj">
       <Project>{1edcbab3-da52-40b1-998b-88f878ff2875}</Project>

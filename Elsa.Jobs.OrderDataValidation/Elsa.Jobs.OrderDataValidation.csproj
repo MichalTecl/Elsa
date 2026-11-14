@@ -10,4 +10,8 @@
     <ProjectReference Include="..\Elsa.Jobs.Common\Elsa.Jobs.Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="RobOrm.SqlServer" Version="1.0.3" />
+  </ItemGroup>
+
 </Project>

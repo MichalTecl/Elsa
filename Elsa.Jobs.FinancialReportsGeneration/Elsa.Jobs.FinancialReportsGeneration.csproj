@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="RobOrm.SqlServer" Version="1.0.3" />
     <PackageReference Include="XlsSerializer.Core" Version="1.0.3" />
   </ItemGroup>
 

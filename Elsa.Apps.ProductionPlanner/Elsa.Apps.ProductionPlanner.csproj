@@ -13,4 +13,8 @@
     <ProjectReference Include="..\Elsa.Core.Entities.Commerce\Elsa.Core.Entities.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="RobOrm.SqlServer" Version="1.0.3" />
+  </ItemGroup>
+
 </Project>
