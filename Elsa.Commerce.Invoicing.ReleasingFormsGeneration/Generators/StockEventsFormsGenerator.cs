@@ -34,16 +34,7 @@ namespace Elsa.Commerce.Invoicing.ReleasingFormsGeneration.Generators
 
         protected override string GetExplanation(List<ItemReleaseModel> item, IInvoiceForm invoiceForm)
         {
-            var notes = string.Join("; ",
-                item.Where(it => !string.IsNullOrWhiteSpace(it.Descriptor.StockEventNote))
-                    .Select(it => it.Descriptor.StockEventNote).Distinct());
-
-            if (!string.IsNullOrWhiteSpace(notes))
-            {
-                notes = $" ({notes})";
-            }
-
-            return $"{item[0].Descriptor.StockEventTypeName} ze šarže {item[0].Descriptor.Event.Batch.GetUnid()}{notes}";
+            return $"{item[0].Descriptor.StockEventTypeName} ze šarže {item[0].Descriptor.Event.Batch.GetUnid()}";
         }
 
         protected override void GenerateItems(IMaterialInventory forInventory, int year, int month, IInvoiceFormGenerationContext context,

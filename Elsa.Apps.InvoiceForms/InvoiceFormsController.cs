@@ -74,6 +74,22 @@ namespace Elsa.Apps.InvoiceForms
                 var model = new ReleaseFormModel();
                 model.Text = item.Text;
                 model.InvoiceVarSymbol = item.InvoiceVarSymbol;
+
+                var formItems = item.Items.ToList();
+
+                var materialNames = formItems.Select(i => i.MaterialName).Distinct().ToList();
+                var units = formItems.Select(i => i.Unit?.Symbol).Distinct().ToList();
+
+                model.MaterialNames = string.Join("; ", materialNames);
+
+                // mnozstvi a jednotku vyplnujeme jen pokud je na vydejce jediny material v jedine jednotce,
+                // ruzne materialy (nebo jednotky) nelze scitat
+                if (materialNames.Count == 1 && units.Count == 1)
+                {
+                    model.Quantity = formItems.Sum(i => i.Quantity);
+                    model.Unit = units[0];
+                }
+
                 return model;
             });
         }

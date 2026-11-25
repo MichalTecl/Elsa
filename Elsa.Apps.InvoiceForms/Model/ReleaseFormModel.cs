@@ -13,6 +13,12 @@ namespace Elsa.Apps.InvoiceForms.Model
 
         public string InvoiceVarSymbol { get; set; }
 
+        public string MaterialNames { get; set; }
+
+        public decimal? Quantity { get; set; }
+
+        public string Unit { get; set; }
+
         public override TXlsModel ToExcelModel<TXlsModel>()
         {
             return new ReleaseFormXlsModel
@@ -23,7 +29,10 @@ namespace Elsa.Apps.InvoiceForms.Model
                 SourceInventory = InventoryName,
                 Price = PrimaryCurrencyPriceWithoutVat,
                 Link = DownloadUrl,
-                Description = Explanation
+                Description = Explanation,
+                MaterialNames = MaterialNames,
+                Quantity = Quantity,
+                Unit = Unit
             } as TXlsModel;
         }
     }
@@ -50,5 +59,14 @@ namespace Elsa.Apps.InvoiceForms.Model
 
         [XlsColumn("G", "Popis")]
         public string Description { get; set; }
+
+        [XlsColumn("H", "Materiál")]
+        public string MaterialNames { get; set; }
+
+        [XlsColumn("I", "Množství")]
+        public decimal? Quantity { get; set; }
+
+        [XlsColumn("J", "Jednotka")]
+        public string Unit { get; set; }
     }
 }
