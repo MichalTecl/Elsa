@@ -1,0 +1,193 @@
+﻿<link href="/UI/Controls/Production/BulkProduction/BulkProduction.css" rel="stylesheet" />
+<script src="/UI/Controls/Production/BulkProduction/BulkProduction.VM.js"></script>
+
+<div id="bulkProductionUi" class="bpRoot">
+
+    <div class="bpToolbar">
+        <label for="bpRecipeSelect">Receptura</label>
+        <select id="bpRecipeSelect" lt-name="recipeSelect" event-bind="change:onRecipeSelected(this.value)"></select>
+        <i class="fas fa-sync-alt faButton" title="Načíst znovu" event-bind="click:reload"></i>
+    </div>
+
+    <div class="bpMessage bpSuccess" data-bind="class!.hidden:hasResultMessage;text:resultMessage"></div>
+    <div class="bpMessage bpError" data-bind="class!.hidden:hasErrorMessage;text:errorMessage"></div>
+
+    <div class="bpEmpty" data-bind="class!.hidden:showNoCandidates">Pro tuto recepturu nejsou žádné šarže k výrobě.</div>
+
+    <div class="bpBatchFilter" data-bind="class!.hidden:hasLoadedCandidates">
+        <input type="text" class="bpBatchFilterInput" autocomplete="off" placeholder="Filtr podle čísel šarží, např. 12345, 54321"
+               data-bind="value:batchFilterText;class.bpFilterActive:isBatchFilterActive"
+               event-bind="keyup:change:input:onBatchFilterChanged(this.value)" />
+        <div class="bpBatchFilterMessage" data-bind="class!.hidden:hasBatchFilterMessage;text:batchFilterMessage"></div>
+    </div>
+
+    <div class="bpTable bpMainTable" data-bind="class!.hidden:hasCandidates">
+        <div class="bpRow bpHead">
+            <div class="bpCellCheck"><input type="checkbox" title="Vybrat vše zobrazené" data-bind="checked:allSelected" event-bind="change:setAllSelected(this.checked)" /></div>
+            <div class="bpCellAmount">Množství</div>
+            <div class="bpCellBatchProduct">
+                <span class="bpSortable" title="Řadit podle čísla šarže" event-bind="click:sortBy('batch')">Šarže<span class="bpSortIndicator" data-bind="text:batchSortIndicator"></span></span>
+                <span class="bpHeadSeparator">/</span>
+                <span class="bpSortable" title="Řadit podle produktu" event-bind="click:sortBy('material')">Produkt<span class="bpSortIndicator" data-bind="text:materialSortIndicator"></span></span>
+            </div>
+        </div>
+        <div class="bpItems" data-key="Key" data-bind="itemsSource:candidates">
+            <div class="lt-template bpRow" data-bind="class.bpSelected:selected">
+                <div class="bpCellCheck"><input type="checkbox" data-bind="checked:selected" event-bind="change:setSelected(Key, this.checked)" /></div>
+                <div class="bpCellAmount">
+                    <input type="text" inputmode="decimal" class="bpAmountInput" data-bind="value:amountText;class.bpInvalid:amountInvalid" event-bind="keyup:change:setAmount(Key, this)" />
+                    <span class="bpUnit" data-bind="text:UnitSymbol"></span>
+                </div>
+                <div class="bpCellBatch">
+                    <span class="bpExcludable">
+                        <span class="bpBatchNumber" data-bind="text:BatchNumber"></span>
+                        <i class="fas fa-eye-slash bpExclude" title="Skrýt všechny řádky s tímto číslem šarže" event-bind="click:excludeBatch(BatchNumber)"></i>
+                    </span>
+                </div>
+                <div class="bpCellMaterial">
+                    <span class="bpExcludable">
+                        <span data-bind="text:TargetMaterialName"></span>
+                        <i class="fas fa-eye-slash bpExclude" title="Skrýt všechny řádky tohoto produktu" event-bind="click:excludeMaterial(TargetMaterialId)"></i>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bpFooter" data-bind="class!.hidden:hasCandidates">
+        <div class="bpMessage bpError" data-bind="class!.hidden:hasValidationMessage;text:validationMessage"></div>
+        <a class="bpShowHidden" data-bind="class!.hidden:hasHidden;text:hiddenText" event-bind="click:showHidden"></a>
+        <span class="bpCount" data-bind="text:selectedCountText"></span>
+        <button class="bpStartButton" data-bind="disabled:startDisabled" event-bind="click:openConfirm">Spustit výrobu</button>
+    </div>
+
+    <div class="bpOverlay" data-bind="class!.hidden:confirmOpen">
+        <div class="bpDialog">
+            <div class="bpDialogTitle">Potvrzení hromadné výroby: <span data-bind="text:confirmRecipeName"></span></div>
+
+            <div class="bpTable bpConfirmTable">
+                <div class="bpRow bpHead">
+                    <div class="bpCellAmount">Množství</div>
+                    <div class="bpCellBatchProduct">Šarže<span class="bpHeadSeparator">/</span>Produkt</div>
+                </div>
+                <div class="bpItems" data-key="Key" data-bind="itemsSource:confirmRows">
+                    <div class="lt-template bpRow">
+                        <div class="bpCellAmount" data-bind="text:amountText"></div>
+                        <div class="bpCellBatch"><span class="bpBatchNumber" data-bind="text:BatchNumber"></span></div>
+                        <div class="bpCellMaterial" data-bind="text:TargetMaterialName"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bpTotalCheck">
+                <label for="bpExpectedTotal">Pro kontrolu zadejte, kolik se celkem vyrobí:</label>
+                <div class="bpTotalInput">
+                    <input id="bpExpectedTotal" type="text" inputmode="decimal" autocomplete="off" lt-name="tbExpectedTotal" event-bind="keyup:onExpectedTotalKeyUp(event, this.value)" />
+                    <span data-bind="text:confirmUnit"></span>
+                </div>
+                <div class="bpMessage bpError" data-bind="class!.hidden:hasExpectedTotalError;text:expectedTotalError"></div>
+            </div>
+
+            <div class="bpDialogActions">
+                <button event-bind="click:cancelConfirm">Zrušit</button>
+                <button class="bpStartButton" data-bind="disabled:isProcessing" event-bind="click:confirmProduction($tbExpectedTotal.value)">Spustit výrobu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    lt.element("bulkProductionUi").withModel("app.bulkProduction.vm").attach(function (recipeSelect, tbExpectedTotal) {
+
+        this.bind(function (recipeNames) {
+
+            const current = app.bulkProduction.vm.selectedRecipeName || "";
+
+            recipeSelect.innerHTML = "";
+
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.textContent = recipeNames.length > 0 ? "-- vyberte recepturu --" : "-- žádná receptura není k dispozici --";
+            recipeSelect.appendChild(placeholder);
+
+            for (let name of recipeNames) {
+                const option = document.createElement("option");
+                option.value = name;
+                option.textContent = name;
+                recipeSelect.appendChild(option);
+            }
+
+            recipeSelect.value = current;
+        });
+
+        this.onRecipeSelected = function (recipeName) {
+            app.bulkProduction.vm.selectRecipe(recipeName);
+        };
+
+        this.reload = function () {
+            app.bulkProduction.vm.reload();
+        };
+
+        this.setSelected = function (key, isSelected) {
+            app.bulkProduction.vm.setSelected(key, isSelected);
+        };
+
+        this.setAllSelected = function (isSelected) {
+            app.bulkProduction.vm.setAllSelected(isSelected);
+        };
+
+        this.setAmount = function (key, input) {
+            const accepted = app.bulkProduction.vm.setAmount(key, input.value);
+            if (input.value !== accepted) {
+                input.value = accepted;
+            }
+        };
+
+        this.sortBy = function (key) {
+            app.bulkProduction.vm.sortBy(key);
+        };
+
+        this.excludeMaterial = function (materialId) {
+            app.bulkProduction.vm.excludeMaterial(materialId);
+        };
+
+        this.excludeBatch = function (batchNumber) {
+            app.bulkProduction.vm.excludeBatch(batchNumber);
+        };
+
+        this.onBatchFilterChanged = function (text) {
+            if (text !== app.bulkProduction.vm.batchFilterText) {
+                app.bulkProduction.vm.setBatchFilter(text);
+            }
+        };
+
+        this.showHidden = function () {
+            app.bulkProduction.vm.showHidden();
+        };
+
+        this.openConfirm = function () {
+            tbExpectedTotal.value = "";
+            app.bulkProduction.vm.openConfirm();
+
+            if (app.bulkProduction.vm.confirmOpen) {
+                setTimeout(function () { tbExpectedTotal.focus(); }, 0);
+            }
+        };
+
+        this.cancelConfirm = function () {
+            app.bulkProduction.vm.closeConfirm();
+        };
+
+        this.confirmProduction = function (expectedTotalText) {
+            app.bulkProduction.vm.startProduction(expectedTotalText);
+        };
+
+        this.onExpectedTotalKeyUp = function (event, text) {
+            if (event.key === "Enter") {
+                app.bulkProduction.vm.startProduction(text);
+            } else if (event.key === "Escape") {
+                app.bulkProduction.vm.closeConfirm();
+            }
+        };
+    });
+</script>

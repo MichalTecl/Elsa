@@ -791,6 +791,25 @@ namespace Elsa.Commerce.Core.Warehouse.Impl
             InvalidateBatchesDependantCaches();
         }
 
+        public void ReleaseMaterialBatchesCache(int materialId)
+        {
+            _cache.Remove(GetMaterialLevelCacheKey(materialId));
+
+            var batchIds = _database.SelectFrom<IMaterialBatch>()
+                .Where(b => b.ProjectId == _session.Project.Id)
+                .Where(b => b.MaterialId == materialId)
+                .Transform(b => b.Id)
+                .Execute();
+
+            foreach (var batchId in batchIds)
+            {
+                _cache.Remove(GetBatchStatusCacheKey(batchId));
+                _cache.Remove(GetBatchAmountCacheKey(batchId));
+            }
+
+            InvalidateBatchesDependantCaches();
+        }
+
         private List<IOrderItem> GetAllOrderItems(IPurchaseOrder order)
         {
             var items = new List<IOrderItem>(order.Items.Count() * 2);

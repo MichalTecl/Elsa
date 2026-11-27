@@ -43,6 +43,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Models\MaterialNodePlaceholder.cs" />
+    <Compile Include="BulkProductionController.cs" />
+    <Compile Include="Models\BulkProduction\BulkProductionCandidate.cs" />
+    <Compile Include="Models\BulkProduction\BulkProductionItem.cs" />
+    <Compile Include="Models\BulkProduction\BulkProductionRecipe.cs" />
+    <Compile Include="Models\BulkProduction\BulkProductionRequest.cs" />
     <Compile Include="Models\ProductionComponent.cs" />
     <Compile Include="Models\ProductionComponentResolution.cs" />
     <Compile Include="Models\ProductionRequest.cs" />
@@ -54,6 +59,8 @@
     <Compile Include="Recipes\RecipeService.cs" />
     <Compile Include="Registry.cs" />
     <Compile Include="Service\IProductionService.cs" />
+    <Compile Include="Service\BulkProduction\BulkProductionService.cs" />
+    <Compile Include="Service\BulkProduction\IBulkProductionService.cs" />
     <Compile Include="Service\Process\IProductionRequestProcessingStep.cs" />
     <Compile Include="Service\Process\ProductionRequestContext.cs" />
     <Compile Include="Service\Process\Steps\AddBatchChangeWarning.cs" />
@@ -109,6 +116,11 @@
     <Content Include="SQL\20260127_001_insp_materialWithoutRecipe - addIgnore.sql" />
     <Content Include="SQL\20260121_001_insp_materialWithoutRecipe.sql" />
     <Content Include="SQL\20260211_001_insp_materialWithoutRecipe.sql" />
+    <Content Include="SQL\20261125_001_GetBulkProductionRecipes.sql" />
+    <Content Include="SQL\20261125_002_GetBulkProductionCandidates.sql" />
+    <Content Include="UI\Controls\Production\BulkProduction\BulkProduction.VM.js" />
+    <Content Include="UI\Controls\Production\BulkProduction\BulkProduction.css" />
+    <Content Include="UI\Controls\Production\BulkProduction\BulkProduction.html" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>

@@ -94,12 +94,18 @@
 
             app.urlBus.watch("findBatches",
                 function (qry) {
+                    self.clean();
+
                     if (qry.materialName) {
                         tbMaterial.value = qry.materialName;
                     }
 
                     if (qry.batchNumber) {
                         tbBatchNumber.value = qry.batchNumber;
+                    }
+
+                    if (qry.from) {
+                        tbFrom.value = qry.from;
                     }
 
                     var invokeSearch = function() {

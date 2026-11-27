@@ -65,6 +65,10 @@
             tab.addTab("Výroba", "/UI/Controls/Inventory/WarehouseControls/WhActions/Production/ProductionBatchesUI.html", null, null, "batchProduction");
         }
 
+        if (can.MaterialBatchesViewer && can.BulkProduction) {
+            tab.addTab("Hromadná výroba", "/UI/Controls/Production/BulkProduction/BulkProduction.html", null, null, "bulkProduction");
+        }
+
         if (can.StockEventsCreation) {
             tab.addTab("Odpisy", "/UI/Controls/Inventory/WarehouseControls/WhActions/StockEventsEditor.html", null, null, "discards");
         }

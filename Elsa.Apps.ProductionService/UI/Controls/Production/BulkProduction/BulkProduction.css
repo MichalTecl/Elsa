@@ -1,0 +1,292 @@
+.bpRoot {
+    padding: 8px 0;
+}
+
+.bpToolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.bpToolbar select {
+    min-width: 280px;
+    padding: 4px 6px;
+}
+
+.bpTable {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.bpRow {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid #eeeeee;
+    min-height: 34px;
+}
+
+.bpRow:last-child {
+    border-bottom: none;
+}
+
+.bpHead {
+    background-color: #f6fafd;
+    font-weight: bold;
+    color: #1a3a5d;
+}
+
+.bpRow > div {
+    padding: 4px 8px;
+}
+
+.bpItems > .bpRow:nth-child(even) {
+    background-color: #fafbfc;
+}
+
+.bpItems > .bpRow:hover {
+    background-color: #f1f6fa;
+}
+
+.bpItems > .bpRow.bpSelected {
+    background-color: #eaf7ff;
+}
+
+.bpItems > .bpRow.bpSelected:hover {
+    background-color: #dff2fd;
+}
+
+.bpCellCheck {
+    flex: 0 0 32px;
+    text-align: center;
+}
+
+.bpCellAmount {
+    flex: 0 0 140px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bpCellMaterial {
+    flex: 1 1 auto;
+}
+
+.bpCellBatch {
+    flex: 0 0 180px;
+}
+
+/* prebiji globalni styl inputu (width 100%) - input ma 2/3 puvodni sirky */
+.bpRoot .bpItems input.bpAmountInput[type="text"] {
+    width: 66%;
+    flex: 0 0 auto;
+    text-align: right;
+}
+
+.bpBatchNumber {
+    font-weight: bold;
+}
+
+.bpRoot .bpItems input.bpAmountInput[type="text"].bpInvalid {
+    border-color: #d32f2f;
+    background-color: #fdecea;
+}
+
+.bpExcludable {
+    position: relative;
+    display: inline-block;
+}
+
+/* ikonka pro skryti je vpravo vedle hodnoty; je absolutne pozicovana, aby neovlivnovala sirku sloupce */
+.bpExclude {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 6px;
+    font-size: 0.85em;
+    color: #7a8a99;
+    cursor: pointer;
+    visibility: hidden;
+}
+
+.bpCellBatch:hover .bpExclude,
+.bpCellMaterial:hover .bpExclude {
+    visibility: visible;
+}
+
+.bpExclude:hover {
+    color: #1a3a5d;
+}
+
+.bpShowHidden {
+    cursor: pointer;
+    color: #008ccc;
+    margin-right: auto;
+}
+
+.bpFooter {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.bpFooter .bpMessage {
+    flex: 1 1 100%;
+    margin: 0;
+}
+
+.bpCount {
+    color: #555555;
+}
+
+.bpMessage {
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+}
+
+.bpSuccess {
+    background-color: #e8f5e9;
+    color: #1b5e20;
+}
+
+.bpError {
+    background-color: #fdecea;
+    color: #b71c1c;
+}
+
+.bpEmpty {
+    color: #777777;
+    padding: 12px 0;
+}
+
+.bpOverlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.35);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bpDialog {
+    background-color: #ffffff;
+    border-radius: 6px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+    padding: 20px;
+    width: min(720px, 94vw);
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.bpDialogTitle {
+    font-size: 1.15em;
+    font-weight: bold;
+}
+
+.bpConfirmTable {
+    overflow-y: auto;
+    max-height: 50vh;
+}
+
+.bpConfirmTable .bpCellAmount {
+    flex: 0 0 120px;
+}
+
+.bpTotalCheck label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.bpTotalInput {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.bpTotalInput input {
+    width: 140px;
+    text-align: right;
+    font-size: 1.1em;
+}
+
+.bpTotalCheck .bpMessage {
+    margin: 8px 0 0 0;
+}
+
+.bpDialogActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.bpSortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.bpSortable:hover {
+    text-decoration: underline;
+}
+
+.bpSortIndicator {
+    font-size: 0.8em;
+    margin-left: 4px;
+}
+
+.bpBatchFilter {
+    margin: 0 30px 12px 30px;
+}
+
+/* prebiji globalni styl inputu z Appearance.css (max-width 250px, zlute pozadi) */
+.bpRoot .bpBatchFilter input.bpBatchFilterInput[type="text"] {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    box-sizing: border-box;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #ffffff;
+}
+
+.bpRoot .bpBatchFilter input.bpBatchFilterInput[type="text"].bpFilterActive {
+    border-color: #008ccc;
+    background-color: #f1f9fe;
+}
+
+.bpBatchFilterMessage {
+    color: #b71c1c;
+    font-size: 0.9em;
+    margin-top: 4px;
+}
+
+/* hlavni i potvrzovaci tabulka: sarze ma sirku podle obsahu, produkt nasleduje hned za ni */
+.bpMainTable .bpCellBatch,
+.bpConfirmTable .bpCellBatch {
+    flex: 0 0 auto;
+    padding-right: 24px;
+}
+
+.bpMainTable .bpCellBatchProduct,
+.bpConfirmTable .bpCellBatchProduct {
+    flex: 1 1 auto;
+}
+
+.bpHeadSeparator {
+    margin: 0 8px;
+    color: #9aaabb;
+    font-weight: normal;
+}

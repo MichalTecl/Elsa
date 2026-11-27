@@ -40,6 +40,8 @@ namespace Elsa.Commerce.Core.Warehouse
 
         void ReleaseBatchAmountCache(int batchId);
 
+        void ReleaseMaterialBatchesCache(int materialId);
+
         IEnumerable<string> GetDeletionBlockReasons(int batchId);
 
         IEnumerable<MaterialLevelModel> GetMaterialLevels(bool includeUnwatched = false);
