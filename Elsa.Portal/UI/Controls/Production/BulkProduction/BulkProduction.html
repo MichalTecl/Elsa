@@ -79,18 +79,19 @@
                 </div>
             </div>
 
-            <div class="bpTotalCheck">
+            <div class="bpTotalCheck" data-bind="class!.hidden:requireTotalCheck">
                 <label for="bpExpectedTotal">Pro kontrolu zadejte, kolik se celkem vyrobí:</label>
                 <div class="bpTotalInput">
                     <input id="bpExpectedTotal" type="text" inputmode="decimal" autocomplete="off" lt-name="tbExpectedTotal" event-bind="keyup:onExpectedTotalKeyUp(event, this.value)" />
                     <span data-bind="text:confirmUnit"></span>
                 </div>
-                <div class="bpMessage bpError" data-bind="class!.hidden:hasExpectedTotalError;text:expectedTotalError"></div>
             </div>
+
+            <div class="bpMessage bpError" data-bind="class!.hidden:hasExpectedTotalError;text:expectedTotalError"></div>
 
             <div class="bpDialogActions">
                 <button event-bind="click:cancelConfirm">Zrušit</button>
-                <button class="bpStartButton" data-bind="disabled:isProcessing" event-bind="click:confirmProduction($tbExpectedTotal.value)">Spustit výrobu</button>
+                <button class="bpStartButton" data-bind="disabled:confirmDisabled;text:confirmButtonText" event-bind="click:confirmProduction($tbExpectedTotal.value)">Spustit výrobu</button>
             </div>
         </div>
     </div>
@@ -169,7 +170,7 @@
             tbExpectedTotal.value = "";
             app.bulkProduction.vm.openConfirm();
 
-            if (app.bulkProduction.vm.confirmOpen) {
+            if (app.bulkProduction.vm.confirmOpen && app.bulkProduction.vm.requireTotalCheck) {
                 setTimeout(function () { tbExpectedTotal.focus(); }, 0);
             }
         };

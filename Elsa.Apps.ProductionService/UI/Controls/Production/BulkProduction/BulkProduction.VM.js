@@ -5,6 +5,13 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
     const self = this;
     const AMOUNT_SCALE = 10000;
 
+    // true = v potvrzovacim dialogu musi obsluha kontrolne zadat celkove vyrabene mnozstvi
+    const REQUIRE_TOTAL_CHECK = false;
+
+    // po otevreni potvrzovaciho dialogu jde vyroba spustit az po uplynuti teto doby
+    const CONFIRM_DELAY_SECONDS = 5;
+    const CONFIRM_BUTTON_TEXT = "Spustit výrobu";
+
     self.recipeNames = [];
     self.selectedRecipeName = null;
     self.candidates = [];
@@ -49,6 +56,12 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
     self.expectedTotalError = "";
     self.hasExpectedTotalError = false;
     self.isProcessing = false;
+
+    self.requireTotalCheck = REQUIRE_TOTAL_CHECK;
+    self.confirmCountdown = 0;
+    self.confirmDisabled = true;
+    self.confirmButtonText = CONFIRM_BUTTON_TEXT;
+    let confirmTimer = null;
 
     self.resultMessage = "";
     self.hasResultMessage = false;
@@ -142,6 +155,7 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
 
         self.canStart = (!self.isProcessing) && selected.length > 0 && !self.hasValidationMessage;
         self.startDisabled = !self.canStart;
+        updateConfirmButton();
     };
 
     const clearMessages = function () {
@@ -355,6 +369,7 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
     // Uvede formular do stavu jako po prvnim otevreni
     self.resetForm = function () {
         clearMessages();
+        stopConfirmCountdown();
         self.confirmOpen = false;
         self.confirmRows = [];
         self.confirmUnit = "";
@@ -446,6 +461,46 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
         return text;
     };
 
+    function updateConfirmButton() {
+        self.confirmDisabled = self.isProcessing || self.confirmCountdown > 0;
+        self.confirmButtonText = self.confirmCountdown > 0
+            ? (CONFIRM_BUTTON_TEXT + " (" + self.confirmCountdown + ")")
+            : CONFIRM_BUTTON_TEXT;
+    }
+
+    const stopConfirmCountdown = function () {
+        if (confirmTimer !== null) {
+            clearInterval(confirmTimer);
+            confirmTimer = null;
+        }
+
+        self.confirmCountdown = 0;
+        updateConfirmButton();
+    };
+
+    const startConfirmCountdown = function () {
+        stopConfirmCountdown();
+
+        self.confirmCountdown = CONFIRM_DELAY_SECONDS;
+        updateConfirmButton();
+
+        if (self.confirmCountdown <= 0) {
+            return;
+        }
+
+        confirmTimer = setInterval(function () {
+            self.confirmCountdown--;
+
+            if (self.confirmCountdown <= 0) {
+                stopConfirmCountdown();
+            } else {
+                updateConfirmButton();
+            }
+
+            lt.notify();
+        }, 1000);
+    };
+
     self.openConfirm = function () {
         recalculate();
 
@@ -474,6 +529,8 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
         self.expectedTotalError = "";
         self.hasExpectedTotalError = false;
         self.confirmOpen = true;
+
+        startConfirmCountdown();
     };
 
     self.closeConfirm = function () {
@@ -481,6 +538,7 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
             return;
         }
 
+        stopConfirmCountdown();
         self.confirmOpen = false;
         self.confirmRows = [];
     };
@@ -492,7 +550,7 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
 
     self.startProduction = function (expectedTotalText) {
 
-        if (self.isProcessing) {
+        if (self.isProcessing || self.confirmCountdown > 0) {
             return;
         }
 
@@ -502,17 +560,18 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
             return;
         }
 
-        const expected = parseAmount(expectedTotalText);
-        if (isNaN(expected)) {
-            setExpectedTotalError("Zadejte celkové vyráběné množství");
-            return;
-        }
-
         const selected = getSelected();
 
         let scaledTotal = 0;
         for (let c of selected) {
             scaledTotal += toScaled(c.amount);
+        }
+
+        // bez kontrolniho zadani posilame soucet vybranych polozek (server ho stejne overuje proti polozkam)
+        const expected = REQUIRE_TOTAL_CHECK ? parseAmount(expectedTotalText) : (scaledTotal / AMOUNT_SCALE);
+        if (isNaN(expected)) {
+            setExpectedTotalError("Zadejte celkové vyráběné množství");
+            return;
         }
 
         if (toScaled(expected) !== scaledTotal) {
