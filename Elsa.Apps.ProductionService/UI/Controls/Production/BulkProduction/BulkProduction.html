@@ -67,38 +67,62 @@
 
             <div class="bpTable bpConfirmTable">
                 <div class="bpRow bpHead">
+                    <div class="bpCellStatus"></div>
                     <div class="bpCellAmount">Množství</div>
                     <div class="bpCellBatchProduct">Šarže<span class="bpHeadSeparator">/</span>Produkt</div>
                 </div>
                 <div class="bpItems" data-key="Key" data-bind="itemsSource:confirmRows">
-                    <div class="lt-template bpRow">
+                    <div class="lt-template bpRow" data-bind="cssClass:statusClass">
+                        <div class="bpCellStatus">
+                            <span class="bpBadge bpBadgeOk" title="Množství odpovídá dostupnému množství vstupní šarže" data-bind="class!.hidden:isOk"><i class="fas fa-check"></i></span>
+                            <span class="bpBadge bpBadgeConfirmed" title="Potvrzeno: část vstupní šarže zůstane nezpracována" data-bind="class!.hidden:isConfirmed" event-bind="click:toggleRowDetail(Key)"><i class="fas fa-check"></i></span>
+                            <span class="bpBadge bpBadgeConfirmed" data-bind="class!.hidden:isDiscard;title:discardTitle" event-bind="click:toggleRowDetail(Key)"><i class="fas fa-check"></i></span>
+                            <span class="bpBadge bpBadgeOver" title="Zadané množství je větší než dostupné" data-bind="class!.hidden:isOver" event-bind="click:toggleRowDetail(Key)">!</span>
+                            <span class="bpBadge bpBadgeUnder" title="Zadané množství je menší než dostupné" data-bind="class!.hidden:isUnder" event-bind="click:toggleRowDetail(Key)">?</span>
+                        </div>
                         <div class="bpCellAmount" data-bind="text:amountText"></div>
                         <div class="bpCellBatch"><span class="bpBatchNumber" data-bind="text:BatchNumber"></span></div>
                         <div class="bpCellMaterial" data-bind="text:TargetMaterialName"></div>
+                        <div class="bpRowDetail" data-bind="class!.hidden:detailOpen">
+                            <div class="bpDetailCard">
+                                <div class="bpDetailHeadline" data-bind="text:detailHeadline"></div>
+                                <div class="bpDetailButtons">
+                                    <button class="bpChoice" data-bind="class!.hidden:showShortfallOptions;class.bpChoiceChosen:keepChosen;text:keepButtonText" event-bind="click:confirmShortfall(Key)"></button>
+                                    <button class="bpChoice" data-bind="class!.hidden:showDiscard;class.bpChoiceChosen:discardChosen;text:discardButtonText" event-bind="click:openDiscardDialog(Key)"></button>
+                                    <button class="bpChoice" data-bind="text:changeAmountText" event-bind="click:changeToAvailable(Key)"></button>
+                                </div>
+                                <div class="bpDiscardReason" data-bind="class!.hidden:discardChosen;text:discardReasonText"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="bpTotalCheck" data-bind="class!.hidden:requireTotalCheck">
-                <label for="bpExpectedTotal">Pro kontrolu zadejte, kolik se celkem vyrobí:</label>
-                <div class="bpTotalInput">
-                    <input id="bpExpectedTotal" type="text" inputmode="decimal" autocomplete="off" lt-name="tbExpectedTotal" event-bind="keyup:onExpectedTotalKeyUp(event, this.value)" />
-                    <span data-bind="text:confirmUnit"></span>
-                </div>
-            </div>
-
-            <div class="bpMessage bpError" data-bind="class!.hidden:hasExpectedTotalError;text:expectedTotalError"></div>
+            <div class="bpMessage bpWarning" data-bind="class!.hidden:hasUnresolved;text:unresolvedText"></div>
+            <div class="bpMessage bpError" data-bind="class!.hidden:hasConfirmError;text:confirmError"></div>
 
             <div class="bpDialogActions">
-                <button event-bind="click:cancelConfirm">Zrušit</button>
-                <button class="bpStartButton" data-bind="disabled:confirmDisabled;text:confirmButtonText" event-bind="click:confirmProduction($tbExpectedTotal.value)">Spustit výrobu</button>
+                <button event-bind="click:cancelConfirm">Upravit zadání</button>
+                <button class="bpStartButton" data-bind="disabled:confirmDisabled;text:confirmButtonText" event-bind="click:confirmProduction">Spustit výrobu</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="bpOverlay bpOverlayTop" data-bind="class!.hidden:discardDialogOpen">
+        <div class="bpDialog bpDiscardDialog">
+            <div class="bpDialogTitle">Odpis zbytku do odpadu</div>
+            <div data-bind="text:discardDialogInfo"></div>
+            <textarea class="bpDiscardNoteArea" lt-name="tbDiscardNote" data-bind="value:discardDialogNote;placeholder:discardDialogPlaceholder" event-bind="keyup:change:input:setDiscardDialogNote(this.value)"></textarea>
+            <div class="bpDialogActions">
+                <button event-bind="click:cancelDiscardDialog">Zrušit</button>
+                <button class="bpStartButton" data-bind="disabled:discardDialogDisabled" event-bind="click:confirmDiscardDialog">Odepsat do odpadu</button>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-    lt.element("bulkProductionUi").withModel("app.bulkProduction.vm").attach(function (recipeSelect, tbExpectedTotal) {
+    lt.element("bulkProductionUi").withModel("app.bulkProduction.vm").attach(function (recipeSelect, tbDiscardNote) {
 
         this.bind(function (recipeNames) {
 
@@ -138,10 +162,7 @@
         };
 
         this.setAmount = function (key, input) {
-            const accepted = app.bulkProduction.vm.setAmount(key, input.value);
-            if (input.value !== accepted) {
-                input.value = accepted;
-            }
+            app.bulkProduction.vm.setAmount(key, input.value);
         };
 
         this.sortBy = function (key) {
@@ -167,28 +188,52 @@
         };
 
         this.openConfirm = function () {
-            tbExpectedTotal.value = "";
             app.bulkProduction.vm.openConfirm();
-
-            if (app.bulkProduction.vm.confirmOpen && app.bulkProduction.vm.requireTotalCheck) {
-                setTimeout(function () { tbExpectedTotal.focus(); }, 0);
-            }
         };
 
         this.cancelConfirm = function () {
             app.bulkProduction.vm.closeConfirm();
         };
 
-        this.confirmProduction = function (expectedTotalText) {
-            app.bulkProduction.vm.startProduction(expectedTotalText);
+        this.confirmProduction = function () {
+            app.bulkProduction.vm.startProduction();
         };
 
-        this.onExpectedTotalKeyUp = function (event, text) {
-            if (event.key === "Enter") {
-                app.bulkProduction.vm.startProduction(text);
-            } else if (event.key === "Escape") {
-                app.bulkProduction.vm.closeConfirm();
+        this.toggleRowDetail = function (key) {
+            app.bulkProduction.vm.toggleRowDetail(key);
+        };
+
+        this.changeToAvailable = function (key) {
+            app.bulkProduction.vm.changeToAvailable(key);
+        };
+
+        this.confirmShortfall = function (key) {
+            app.bulkProduction.vm.confirmShortfall(key);
+        };
+
+        this.openDiscardDialog = function (key) {
+            app.bulkProduction.vm.openDiscardDialog(key);
+
+            if (app.bulkProduction.vm.discardDialogOpen) {
+                setTimeout(function () {
+                    tbDiscardNote.value = app.bulkProduction.vm.discardDialogNote;
+                    tbDiscardNote.focus();
+                    tbDiscardNote.select();
+                }, 0);
             }
         };
+
+        this.setDiscardDialogNote = function (note) {
+            app.bulkProduction.vm.setDiscardDialogNote(note);
+        };
+
+        this.cancelDiscardDialog = function () {
+            app.bulkProduction.vm.cancelDiscardDialog();
+        };
+
+        this.confirmDiscardDialog = function () {
+            app.bulkProduction.vm.confirmDiscardDialog();
+        };
+
     });
 </script>

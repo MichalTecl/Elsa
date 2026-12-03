@@ -97,11 +97,13 @@ namespace Elsa.Apps.ProductionService.Service
             }
         }
 
-        public void ProcessRequests(IList<ProductionRequest> requests)
+        public IList<IMaterialBatch> ProcessRequests(IList<ProductionRequest> requests)
         {
+            var createdBatches = new List<IMaterialBatch>();
+
             if (requests == null || requests.Count == 0)
             {
-                return;
+                return createdBatches;
             }
 
             lock (s_lock)
@@ -118,7 +120,7 @@ namespace Elsa.Apps.ProductionService.Service
 
                             try
                             {
-                                Process(request);
+                                createdBatches.Add(Process(request));
                             }
                             catch (Exception ex)
                             {
@@ -141,6 +143,8 @@ namespace Elsa.Apps.ProductionService.Service
                     throw;
                 }
             }
+
+            return createdBatches;
         }
 
         private void CollectRecipeMaterials(int recipeId, HashSet<int> target)
@@ -159,7 +163,7 @@ namespace Elsa.Apps.ProductionService.Service
             }
         }
 
-        private void Process(ProductionRequest request)
+        private IMaterialBatch Process(ProductionRequest request)
         {
             var context = Validate(request);
 
@@ -181,7 +185,7 @@ namespace Elsa.Apps.ProductionService.Service
                 }
             }
 
-            _batchRepository.Value.CreateBatchWithComponents(request.RecipeId, context.RequestedAmount,
+            return _batchRepository.Value.CreateBatchWithComponents(request.RecipeId, context.RequestedAmount,
                 request.ProducingBatchNumber.Trim(), request.ProducingPrice ?? 0, components, request.SourceSegmentId);
         }
 

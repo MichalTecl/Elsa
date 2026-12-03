@@ -9,6 +9,8 @@ namespace Elsa.Apps.ProductionService.Service.BulkProduction
 
         IList<BulkProductionCandidate> GetCandidates(string recipeName);
 
+        BulkProductionDiscardOptions GetDiscardOptions();
+
         void Produce(BulkProductionRequest request);
     }
 }

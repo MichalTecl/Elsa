@@ -138,6 +138,7 @@
     <Compile Include="Integration\IShipmentProviderLookup.cs" />
     <Compile Include="Inventory\Batches\IMaterialBatchComposition.cs" />
     <Compile Include="Accounting\InvoiceFormItemBridges\IMaterialBatchCompositionFormItem.cs" />
+    <Compile Include="Inventory\Batches\IMaterialBatchSysLog.cs" />
     <Compile Include="Inventory\Batches\IMaterialStockEvent.cs" />
     <Compile Include="Accounting\InvoiceFormItemBridges\IOrderItemInvoiceFormItem.cs" />
     <Compile Include="Inventory\Batches\IOrderItemMaterialBatch.cs" />

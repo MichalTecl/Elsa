@@ -5,9 +5,6 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
     const self = this;
     const AMOUNT_SCALE = 10000;
 
-    // true = v potvrzovacim dialogu musi obsluha kontrolne zadat celkove vyrabene mnozstvi
-    const REQUIRE_TOTAL_CHECK = false;
-
     // po otevreni potvrzovaciho dialogu jde vyroba spustit az po uplynuti teto doby
     const CONFIRM_DELAY_SECONDS = 5;
     const CONFIRM_BUTTON_TEXT = "Spustit výrobu";
@@ -53,11 +50,30 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
     self.confirmRows = [];
     self.confirmUnit = "";
     self.confirmRecipeName = "";
-    self.expectedTotalError = "";
-    self.hasExpectedTotalError = false;
+    self.confirmError = "";
+    self.hasConfirmError = false;
     self.isProcessing = false;
 
-    self.requireTotalCheck = REQUIRE_TOTAL_CHECK;
+    // kontrola mnozstvi v potvrzovacim dialogu
+    let openDetailKey = null;
+
+    // odpis nezpracovaneho zbytku zdrojove sarze do odpadu (nastaveni ze serveru)
+    self.canDiscard = false;
+    let discardRequiresNote = true;
+    let minNoteLength = 5;
+    let lastDiscardNote = "";
+
+    // okno pro zadani duvodu odpisu zbytku do odpadu
+    let discardDialogKey = null;
+    self.discardDialogOpen = false;
+    self.discardDialogInfo = "";
+    self.discardDialogNote = "";
+    self.discardDialogPlaceholder = "";
+    self.discardDialogDisabled = true;
+    self.unresolvedCount = 0;
+    self.hasUnresolved = false;
+    self.unresolvedText = "";
+
     self.confirmCountdown = 0;
     self.confirmDisabled = true;
     self.confirmButtonText = CONFIRM_BUTTON_TEXT;
@@ -125,11 +141,13 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
         for (let candidate of self.candidates) {
             const amount = parseAmount(candidate.amountText);
 
-            candidate.amount = amount;
-            candidate.amountInvalid = isNaN(amount)
+            const invalid = isNaN(amount)
                 || amount <= 0
-                || toScaled(amount) > toScaled(candidate.ProducibleAmount)
                 || (candidate.IntegerOnly && !Number.isInteger(amount));
+
+            candidate.amount = amount;
+            candidate.amountInvalid = invalid && (candidate.selected || String(candidate.amountText || "").trim().length > 0);
+            candidate.amountIsValid = !invalid;
         }
 
         const selected = getSelected();
@@ -147,8 +165,8 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
 
         if (units.size > 1) {
             setMessage("Vybrané položky nemají stejnou jednotku (" + Array.from(units).join(", ") + "), hromadnou výrobu nelze spustit.");
-        } else if (selected.some(function (c) { return c.amountInvalid; })) {
-            setMessage("Některá vybraná položka má neplatné množství (musí být větší než nula a nejvýše dostupné maximum).");
+        } else if (selected.some(function (c) { return !c.amountIsValid; })) {
+            setMessage("U všech vybraných položek vyplňte platné množství (větší než nula" + (selected.some(function (c) { return c.IntegerOnly; }) ? ", celé číslo" : "") + ").");
         } else {
             setMessage("");
         }
@@ -299,8 +317,14 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
         allCandidates = (received || []).map(function (c, index) {
             c.serverOrder = index;
             c.selected = false;
-            c.amountText = formatAmount(c.ProducibleAmount);
+            c.amountText = "";
             c.amountInvalid = false;
+            c.amountIsValid = false;
+            // mnozstvi (scaled), u ktereho obsluha potvrdila, ze cast vstupni sarze zustane nezpracovana
+            c.confirmedShortfallAmount = null;
+            // mnozstvi (scaled), u ktereho obsluha zvolila odpis zbytku do odpadu, a duvod odpisu
+            c.discardAmount = null;
+            c.discardNote = "";
             return c;
         });
 
@@ -374,7 +398,8 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
         self.confirmRows = [];
         self.confirmUnit = "";
         self.confirmRecipeName = "";
-        setExpectedTotalError("");
+        setConfirmError("");
+        openDetailKey = null;
         self.selectedRecipeName = null;
         excludedMaterials.clear();
         excludedBatches.clear();
@@ -443,26 +468,34 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
         applyExclusions();
     };
 
-    // vraci text, ktery ma byt v inputu - mnozstvi nad maximem se orizne na maximum
     self.setAmount = function (key, text) {
         const candidate = getCandidate(key);
         if (!candidate) {
-            return text;
-        }
-
-        const amount = parseAmount(text);
-        if (!isNaN(amount) && toScaled(amount) > toScaled(candidate.ProducibleAmount)) {
-            text = formatAmount(candidate.ProducibleAmount);
+            return;
         }
 
         candidate.amountText = text;
+
+        // vyplnene mnozstvi rovnou zaskrtne radek
+        if (String(text || "").trim().length > 0) {
+            candidate.selected = true;
+        }
+
         recalculate();
 
-        return text;
+        // potvrzeni nezpracovaneho zbytku i odpis do odpadu plati jen pro mnozstvi, u ktereho byly zvoleny
+        if (candidate.confirmedShortfallAmount !== null && toScaled(candidate.amount) !== candidate.confirmedShortfallAmount) {
+            candidate.confirmedShortfallAmount = null;
+        }
+
+        if (candidate.discardAmount !== null && toScaled(candidate.amount) !== candidate.discardAmount) {
+            candidate.discardAmount = null;
+            candidate.discardNote = "";
+        }
     };
 
     function updateConfirmButton() {
-        self.confirmDisabled = self.isProcessing || self.confirmCountdown > 0;
+        self.confirmDisabled = self.isProcessing || self.confirmCountdown > 0 || self.unresolvedCount > 0;
         self.confirmButtonText = self.confirmCountdown > 0
             ? (CONFIRM_BUTTON_TEXT + " (" + self.confirmCountdown + ")")
             : CONFIRM_BUTTON_TEXT;
@@ -501,6 +534,95 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
         }, 1000);
     };
 
+    // stav radku v potvrzovacim dialogu: ok / over (vic nez dostupne) / under (min nez dostupne)
+    // / confirmed (mene, potvrzeno) / discard (mene, zbytek do odpadu)
+    const getAmountStatus = function (c) {
+        const amount = toScaled(c.amount);
+        const available = toScaled(c.ProducibleAmount);
+
+        if (amount === available) {
+            return "ok";
+        }
+
+        if (amount > available) {
+            return "over";
+        }
+
+        if (c.discardAmount === amount) {
+            return "discard";
+        }
+
+        return c.confirmedShortfallAmount === amount ? "confirmed" : "under";
+    };
+
+    const isNoteValid = function (note) {
+        return (!discardRequiresNote) || String(note || "").trim().length >= minNoteLength;
+    };
+
+    const buildConfirmRows = function () {
+        const selected = getSelected();
+        let unresolved = 0;
+
+        self.confirmRows = selected
+            .map(function (c) {
+                const status = getAmountStatus(c);
+                const unit = " " + c.UnitSymbol;
+                const amountText = formatAmount(c.amount) + unit;
+                const availableText = formatAmount(c.ProducibleAmount) + unit;
+                const remainderText = formatAmount((toScaled(c.ProducibleAmount) - toScaled(c.amount)) / AMOUNT_SCALE) + unit;
+
+                if (status === "over" || status === "under") {
+                    unresolved++;
+                }
+
+                const isShortfall = status === "under" || status === "confirmed" || status === "discard";
+
+                let detailHeadline = "";
+                if (status === "over") {
+                    detailHeadline = "Zadáno " + amountText + ", ve vstupní šarži je ale jen " + availableText + ".";
+                } else if (isShortfall) {
+                    detailHeadline = "Zadáno " + amountText + " z dostupných " + availableText + ". Co se zbytkem " + remainderText + "?";
+                }
+
+
+                return {
+                    Key: c.Key,
+                    TargetMaterialName: c.TargetMaterialName,
+                    BatchNumber: c.BatchNumber,
+                    amountText: amountText,
+                    statusClass: "bpStatus_" + status,
+                    isOk: status === "ok",
+                    isOver: status === "over",
+                    isUnder: status === "under",
+                    isConfirmed: status === "confirmed",
+                    isDiscard: status === "discard",
+                    detailOpen: openDetailKey === c.Key && status !== "ok",
+                    detailHeadline: detailHeadline,
+                    changeAmountText: "Změnit množství na " + availableText,
+                    showShortfallOptions: isShortfall,
+                    keepChosen: status === "confirmed",
+                    keepButtonText: (status === "confirmed" ? "✓ " : "") + "Ponechat " + remainderText + " nezpracovaných",
+                    showDiscard: self.canDiscard && isShortfall,
+                    discardChosen: status === "discard",
+                    discardButtonText: (status === "discard" ? "✓ " : "") + "Odepsat " + remainderText + " do odpadu…",
+                    discardReasonText: status === "discard" ? ("Důvod odpisu: " + c.discardNote) : "",
+                    discardTitle: status === "discard" ? ("Zbytek bude odepsán do odpadu. Důvod: " + c.discardNote) : ""
+                };
+            })
+            .sort(function (a, b) {
+                return a.TargetMaterialName.localeCompare(b.TargetMaterialName, "cs")
+                    || a.BatchNumber.localeCompare(b.BatchNumber, "cs", { numeric: true });
+            });
+
+        self.unresolvedCount = unresolved;
+        self.hasUnresolved = unresolved > 0;
+        self.unresolvedText = unresolved > 0
+            ? ("Před spuštěním výroby vyřešte označené řádky (" + unresolved + ") – klikněte na červený nebo oranžový symbol.")
+            : "";
+
+        updateConfirmButton();
+    };
+
     self.openConfirm = function () {
         recalculate();
 
@@ -510,24 +632,12 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
 
         const selected = getSelected();
 
-        self.confirmRows = selected
-            .map(function (c) {
-                return {
-                    Key: c.Key,
-                    TargetMaterialName: c.TargetMaterialName,
-                    BatchNumber: c.BatchNumber,
-                    amountText: formatAmount(c.amount) + " " + c.UnitSymbol
-                };
-            })
-            .sort(function (a, b) {
-                return a.TargetMaterialName.localeCompare(b.TargetMaterialName, "cs")
-                    || a.BatchNumber.localeCompare(b.BatchNumber, "cs", { numeric: true });
-            });
+        openDetailKey = null;
+        buildConfirmRows();
 
         self.confirmUnit = selected[0].UnitSymbol;
         self.confirmRecipeName = self.selectedRecipeName;
-        self.expectedTotalError = "";
-        self.hasExpectedTotalError = false;
+        setConfirmError("");
         self.confirmOpen = true;
 
         startConfirmCountdown();
@@ -539,16 +649,117 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
         }
 
         stopConfirmCountdown();
+        openDetailKey = null;
+        closeDiscardDialog();
         self.confirmOpen = false;
         self.confirmRows = [];
+        self.unresolvedCount = 0;
+        self.hasUnresolved = false;
     };
 
-    const setExpectedTotalError = function (message) {
-        self.expectedTotalError = message || "";
-        self.hasExpectedTotalError = self.expectedTotalError.length > 0;
+    // otevre / zavre vysvetleni a moznosti u radku
+    self.toggleRowDetail = function (key) {
+        openDetailKey = (openDetailKey === key) ? null : key;
+        buildConfirmRows();
     };
 
-    self.startProduction = function (expectedTotalText) {
+    self.changeToAvailable = function (key) {
+        const candidate = getCandidate(key);
+        if (!candidate) {
+            return;
+        }
+
+        candidate.amountText = formatAmount(candidate.ProducibleAmount);
+        candidate.confirmedShortfallAmount = null;
+        recalculate();
+
+        openDetailKey = null;
+        buildConfirmRows();
+    };
+
+    self.confirmShortfall = function (key) {
+        const candidate = getCandidate(key);
+        if (!candidate) {
+            return;
+        }
+
+        candidate.confirmedShortfallAmount = toScaled(candidate.amount);
+        candidate.discardAmount = null;
+        candidate.discardNote = "";
+
+        openDetailKey = null;
+        buildConfirmRows();
+    };
+
+    const updateDiscardDialog = function () {
+        self.discardDialogDisabled = !isNoteValid(self.discardDialogNote);
+    };
+
+    const closeDiscardDialog = function () {
+        discardDialogKey = null;
+        self.discardDialogOpen = false;
+    };
+
+    // otevre okno pro zadani duvodu odpisu zbytku do odpadu
+    self.openDiscardDialog = function (key) {
+        const candidate = getCandidate(key);
+        if (!candidate || !self.canDiscard) {
+            return;
+        }
+
+        const remainderText = formatAmount((toScaled(candidate.ProducibleAmount) - toScaled(candidate.amount)) / AMOUNT_SCALE) + " " + candidate.UnitSymbol;
+
+        discardDialogKey = key;
+        self.discardDialogInfo = "Šarže " + candidate.BatchNumber + " – " + candidate.TargetMaterialName
+            + ": vyrábí se " + formatAmount(candidate.amount) + " " + candidate.UnitSymbol
+            + ", zbytek " + remainderText + " vstupní šarže se před výrobou odepíše do odpadu.";
+        self.discardDialogNote = (getAmountStatus(candidate) === "discard" ? candidate.discardNote : "") || lastDiscardNote;
+        self.discardDialogPlaceholder = discardRequiresNote
+            ? ("Napište důvod odpisu (alespoň " + minNoteLength + " znaků)")
+            : "Napište důvod odpisu";
+        updateDiscardDialog();
+        self.discardDialogOpen = true;
+    };
+
+    self.setDiscardDialogNote = function (note) {
+        self.discardDialogNote = note || "";
+        updateDiscardDialog();
+    };
+
+    self.cancelDiscardDialog = function () {
+        closeDiscardDialog();
+    };
+
+    // zbytek zdrojove sarze se pred vyrobou odepise do odpadu
+    self.confirmDiscardDialog = function () {
+        const candidate = getCandidate(discardDialogKey);
+        if (!candidate) {
+            closeDiscardDialog();
+            return;
+        }
+
+        const note = String(self.discardDialogNote || "").trim();
+        if (!isNoteValid(note)) {
+            return;
+        }
+
+        candidate.discardAmount = toScaled(candidate.amount);
+        candidate.discardNote = note;
+        candidate.confirmedShortfallAmount = null;
+        lastDiscardNote = note;
+
+        closeDiscardDialog();
+        openDetailKey = null;
+        buildConfirmRows();
+    };
+
+
+    const setConfirmError = function (message) {
+        self.confirmError = message || "";
+        self.hasConfirmError = self.confirmError.length > 0;
+    };
+
+    self.startProduction = function () {
 
         if (self.isProcessing || self.confirmCountdown > 0) {
             return;
@@ -556,7 +767,12 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
 
         recalculate();
         if (!self.canStart) {
-            setExpectedTotalError(self.validationMessage || "Výrobu nelze spustit");
+            setConfirmError(self.validationMessage || "Výrobu nelze spustit");
+            return;
+        }
+
+        buildConfirmRows();
+        if (self.unresolvedCount > 0) {
             return;
         }
 
@@ -567,30 +783,20 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
             scaledTotal += toScaled(c.amount);
         }
 
-        // bez kontrolniho zadani posilame soucet vybranych polozek (server ho stejne overuje proti polozkam)
-        const expected = REQUIRE_TOTAL_CHECK ? parseAmount(expectedTotalText) : (scaledTotal / AMOUNT_SCALE);
-        if (isNaN(expected)) {
-            setExpectedTotalError("Zadejte celkové vyráběné množství");
-            return;
-        }
-
-        if (toScaled(expected) !== scaledTotal) {
-            setExpectedTotalError("Zadané celkové množství nesouhlasí s vybranými položkami. Zkontrolujte, co se skutečně vyrábí.");
-            return;
-        }
-
-        setExpectedTotalError("");
+        setConfirmError("");
         clearMessages();
 
         const request = {
             "RecipeName": self.selectedRecipeName,
-            "ExpectedTotalAmount": expected,
             "Items": selected.map(function (c) {
                 return {
                     "RecipeId": c.RecipeId,
                     "SourceMaterialId": c.SourceMaterialId,
                     "BatchNumber": c.BatchNumber,
-                    "Amount": c.amount
+                    "Amount": c.amount,
+                    "RemainderConfirmed": getAmountStatus(c) === "confirmed",
+                    "DiscardRemainder": getAmountStatus(c) === "discard",
+                    "DiscardNote": getAmountStatus(c) === "discard" ? c.discardNote : null
                 };
             })
         };
@@ -611,6 +817,7 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
             })
             .post(function () {
                 const batchCount = request.Items.length;
+                const discardCount = request.Items.filter(function (i) { return i.DiscardRemainder; }).length;
                 const unit = self.confirmUnit;
 
                 self.isProcessing = false;
@@ -618,7 +825,8 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
 
                 alert("Hromadná výroba byla dokončena.\n\n"
                     + "Vyrobeno šarží: " + batchCount + "\n"
-                    + "Celkem: " + formatAmount(scaledTotal / AMOUNT_SCALE) + " " + unit);
+                    + "Celkem: " + formatAmount(scaledTotal / AMOUNT_SCALE) + " " + unit
+                    + (discardCount > 0 ? ("\nZbytek odepsán do odpadu u šarží: " + discardCount) : ""));
 
                 showTodaysBatches();
             });
@@ -627,7 +835,17 @@ app.bulkProduction.VM = app.bulkProduction.VM || function () {
     loadSortPreference();
     updateSortIndicators();
 
+    const loadDiscardOptions = function () {
+        lt.api("/bulkProduction/getDiscardOptions").get(function (options) {
+            self.canDiscard = !!(options && options.IsAvailable);
+            discardRequiresNote = !options || options.RequiresNote !== false;
+            minNoteLength = (options && options.MinNoteLength) || minNoteLength;
+            lt.notify();
+        });
+    };
+
     setTimeout(self.loadRecipeNames, 0);
+    setTimeout(loadDiscardOptions, 0);
 };
 
 app.bulkProduction.vm = app.bulkProduction.vm || new app.bulkProduction.VM();

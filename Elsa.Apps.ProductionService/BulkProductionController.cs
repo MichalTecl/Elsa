@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Elsa.Apps.Inventory;
 using Elsa.Apps.ProductionService.Models.BulkProduction;
 using Elsa.Apps.ProductionService.Service.BulkProduction;
@@ -34,11 +35,28 @@ namespace Elsa.Apps.ProductionService
             return _bulkProductionService.GetCandidates(recipeName);
         }
 
+        public BulkProductionDiscardOptions GetDiscardOptions()
+        {
+            EnsureUserRight(InventoryUserRights.BulkProduction);
+
+            var options = _bulkProductionService.GetDiscardOptions();
+            options.IsAvailable = options.IsAvailable && HasUserRight(InventoryUserRights.StockEventsCreation);
+
+            return options;
+        }
+
         public void Produce(BulkProductionRequest request)
         {
             EnsureUserRight(InventoryUserRights.BulkProduction);
 
-            _bulkProductionService.Produce(request.Ensure("Request object required"));
+            request.Ensure("Request object required");
+
+            if (request.Items != null && request.Items.Any(i => i.DiscardRemainder))
+            {
+                EnsureUserRight(InventoryUserRights.StockEventsCreation);
+            }
+
+            _bulkProductionService.Produce(request);
         }
     }
 }

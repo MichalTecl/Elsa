@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Elsa.Apps.ProductionService.Models;
+using Elsa.Core.Entities.Commerce.Inventory.Batches;
 
 namespace Elsa.Apps.ProductionService.Service
 {
@@ -10,7 +11,8 @@ namespace Elsa.Apps.ProductionService.Service
 
         /// <summary>
         /// Zpracuje vsechny pozadavky postupne v jedne transakci - pokud selze kterykoliv z nich, nevyrobi se nic.
+        /// Vraci vytvorene sarze ve stejnem poradi jako pozadavky.
         /// </summary>
-        void ProcessRequests(IList<ProductionRequest> requests);
+        IList<IMaterialBatch> ProcessRequests(IList<ProductionRequest> requests);
     }
 }

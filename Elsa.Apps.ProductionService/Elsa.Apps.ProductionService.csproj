@@ -45,6 +45,7 @@
     <Compile Include="Models\MaterialNodePlaceholder.cs" />
     <Compile Include="BulkProductionController.cs" />
     <Compile Include="Models\BulkProduction\BulkProductionCandidate.cs" />
+    <Compile Include="Models\BulkProduction\BulkProductionDiscardOptions.cs" />
     <Compile Include="Models\BulkProduction\BulkProductionItem.cs" />
     <Compile Include="Models\BulkProduction\BulkProductionRecipe.cs" />
     <Compile Include="Models\BulkProduction\BulkProductionRequest.cs" />

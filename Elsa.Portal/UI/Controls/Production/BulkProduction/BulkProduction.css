@@ -203,28 +203,6 @@
     flex: 0 0 120px;
 }
 
-.bpTotalCheck label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 6px;
-}
-
-.bpTotalInput {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.bpTotalInput input {
-    width: 140px;
-    text-align: right;
-    font-size: 1.1em;
-}
-
-.bpTotalCheck .bpMessage {
-    margin: 8px 0 0 0;
-}
-
 .bpDialogActions {
     display: flex;
     justify-content: flex-end;
@@ -289,4 +267,125 @@
     margin: 0 8px;
     color: #9aaabb;
     font-weight: normal;
+}
+
+/* --- kontrola mnozstvi v potvrzovacim dialogu --- */
+.bpConfirmTable .bpRow {
+    flex-wrap: wrap;
+}
+
+.bpCellStatus {
+    flex: 0 0 28px;
+    text-align: center;
+}
+
+.bpBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1;
+    box-sizing: border-box;
+}
+
+.bpBadgeOk {
+    background-color: #2e7d32;
+    color: #ffffff;
+}
+
+/* potvrzeny nezpracovany zbytek: zelene, ale jen obrys */
+.bpBadgeConfirmed {
+    border: 2px solid #2e7d32;
+    background-color: #ffffff;
+    color: #2e7d32;
+    cursor: pointer;
+}
+
+.bpBadgeOver {
+    background-color: #c62828;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.bpBadgeUnder {
+    background-color: #ef8a00;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.bpConfirmTable .bpItems > .bpRow.bpStatus_over,
+.bpConfirmTable .bpItems > .bpRow.bpStatus_over:hover {
+    background-color: #fdecea;
+}
+
+.bpConfirmTable .bpItems > .bpRow.bpStatus_under,
+.bpConfirmTable .bpItems > .bpRow.bpStatus_under:hover {
+    background-color: #fff4e0;
+}
+
+.bpRowDetail {
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    padding: 2px 8px 10px 36px !important;
+}
+
+.bpDetailCard {
+    background-color: #ffffff;
+    border: 1px solid #e3e3e3;
+    border-radius: 6px;
+    padding: 10px 12px;
+}
+
+.bpDetailHeadline {
+    font-weight: bold;
+    color: #333333;
+    margin-bottom: 10px;
+}
+
+.bpDetailButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.bpChoice.bpChoiceChosen {
+    border-color: #2e7d32;
+    background: #e8f5e9;
+    color: #1b5e20;
+    font-weight: bold;
+}
+
+.bpDiscardReason {
+    margin-top: 8px;
+    color: #555555;
+    font-style: italic;
+}
+
+/* okno pro duvod odpisu je nad potvrzovacim dialogem */
+.bpOverlay.bpOverlayTop {
+    z-index: 1100;
+}
+
+.bpDiscardDialog {
+    width: min(620px, 94vw);
+}
+
+.bpDiscardNoteArea {
+    width: 100%;
+    min-height: 140px;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font: inherit;
+    resize: vertical;
+}
+
+.bpWarning {
+    background-color: #fff4e0;
+    color: #8a4b00;
 }
