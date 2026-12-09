@@ -102,7 +102,9 @@ BEGIN
 			   Sledovane.VOC VOC,
 			   Sledovane.MOC MOC,
 			   MinuleKal.MOC MOC_MINKAL,
-			   MinuleSez.MOC MOC_MINSEZ
+			   MinuleSez.MOC MOC_MINSEZ,
+			   MinuleKal.VOC VOC_MINKAL,
+			   MinuleSez.VOC VOC_MINSEZ
 		  FROM (SELECT Id FROM @customers) customers
 		  LEFT JOIN SalesRepCustomer src ON (customers.Id = src.CustomerId AND (GETDATE() BETWEEN src.ValidFrom AND ISNULL(src.ValidTo, GETDATE())))
 		  LEFT JOIN SalesRepresentative sr ON (src.SalesRepId = sr.Id)
