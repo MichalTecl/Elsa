@@ -37,6 +37,8 @@ namespace Elsa.JobLauncher.Scheduler
 
         public static readonly ElsaJob BulletinGeneration = new ElsaJob("BULLETIN_GENERATION", 1, TimeSpan.FromHours(1), eval => DateTime.Now.DayOfWeek == DayOfWeek.Saturday && eval.NowIsBetween(2, 3) && eval.DidntRunMoreThan(24, 0, 0));
 
+        public static readonly ElsaJob NightlyShells = new ElsaJob("NIGHTLY_SHELLS", 1, TimeSpan.FromHours(3), eval => eval.DidntRunMoreThan(8, 0, 0) && eval.NowIsBetween(0, 5));
+
         public static IEnumerable<ElsaJob> All
         {
             get
@@ -62,6 +64,7 @@ namespace Elsa.JobLauncher.Scheduler
                 yield return CrmRobots;
                 yield return CrmMailPull;
                 yield return BulletinGeneration;
+                yield return NightlyShells;
             }
         }
     }

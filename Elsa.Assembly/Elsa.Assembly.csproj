@@ -95,6 +95,10 @@
       <Project>{A9E9E18D-DF1C-473C-99A1-397F9488931E}</Project>
       <Name>Elsa.Jobs.BulletinGeneration</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Elsa.Jobs.NightlyShells\Elsa.Jobs.NightlyShells.csproj">
+      <Project>{F8901496-41D3-4CC9-89F6-78F69E77D48C}</Project>
+      <Name>Elsa.Jobs.NightlyShells</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Elsa.App.Commerce\Elsa.App.Commerce.csproj">
       <Project>{92898b3b-012f-43f0-9044-55d6de1a4afb}</Project>
       <Name>Elsa.App.Commerce</Name>

@@ -47,6 +47,7 @@ using Elsa.Jobs.BulletinGeneration;
 using Elsa.Jobs.Common;
 using Elsa.Jobs.Common.EntityChangeProcessing;
 using Elsa.Jobs.CrmMailPull;
+using Elsa.Jobs.NightlyShells;
 using Elsa.Jobs.CrmRobots;
 using Elsa.Jobs.DbBackup;
 using Elsa.Jobs.FinancialReportsGeneration;
@@ -132,6 +133,7 @@ namespace Elsa.Assembly
                     s.ScanAssembly(typeof(ProductionPlannerRegistry).Assembly);
                     s.ScanAssembly(typeof(StoreMapRegistry).Assembly);
                     s.ScanAssembly(typeof(BulletinGenerationRegistry).Assembly);
+                    s.ScanAssembly(typeof(NightlyShellsRegistry).Assembly);
                     s.ScanAssembly(typeof(PublicFilesRegistry).Assembly);
                     s.ScanAssembly(typeof(OrderDataValidationJobRegistry).Assembly);
                     s.ScanAssembly(typeof(OrdersPostprocessingRegistry).Assembly);
