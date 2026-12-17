@@ -179,3 +179,18 @@ POZNAMKY K IMPLEMENTACI
 - Schvaleny warning = ResolveUserId != null. Automaticky vyreseny problem = ResolveDt != null a ResolveUserId == null.
 - Dialog uklada kazdou zmenu okamzite (viz UI - DIALOG FAKTURY).
 
+
+KROK 2 - CTENI FAKTUR V JINYCH FORMATECH (AI)
+=============================================
+- Upload rozpozna typ souboru podle obsahu (InvoiceFileType):
+	XLSX podle nasi sablony (list "Faktura", hlavicka polozek na radku 7) => zpracovani jako dosud.
+	PDF, obrazek (JPG/PNG/WEBP/GIF), jiny XLSX => AiInvoiceDocumentReader (OpenAI, Chat Completions, PDF jako "file", obrazek jako "image_url", jiny Excel jako text).
+	Ostatni (napr. stary .xls, TIFF) => chyba "Nepodporovaný formát".
+- AI vraci strukturovany JSON (response_format json_schema, strict). Vysledek je InvoiceDocumentData => stejny import jako u XLS (faktura v DB, validace, dialog).
+- AI fakturu JEN parsuje (hodnoty tak, jak jsou na fakture). Dodavatele, materialy, jednotky ani meny z Elsy neprirazuje -
+  rozpoznani probiha uplne stejne jako u XLS (presny nazev, drive vybrane prirazeni).
+- Ceny vse bez DPH, cena polozky = celkova cena radku. Doprava / postovne / baleni => soucet do ceny dopravy, ne polozka.
+- Model: konfigurace PurchaseInvoices.AiModel (default gpt-4o). API klic: stavajici ChatGpt.ApiKey.
+- Vysledek AI se 15 minut pamatuje podle obsahu souboru - pri potvrzeni aktualizace rozpracovane faktury se AI nevola podruhe.
+- Do AI logu se neuklada obsah souboru (base64 data URL se nahrazuji delkou).
+

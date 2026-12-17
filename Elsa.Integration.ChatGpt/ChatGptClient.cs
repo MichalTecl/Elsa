@@ -6,6 +6,7 @@ using System;
 using System.IO;
 using System.Net.Http;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace Elsa.Integration.ChatGpt
@@ -31,8 +32,32 @@ namespace Elsa.Integration.ChatGpt
 
         public OpenAiResponseBody Request(OpenAiRequestBody body)
         {
-            int attempt = 0;
             var jsonRequestBody = JsonConvert.SerializeObject(body);
+
+            return Send(jsonRequestBody, jsonRequestBody);
+        }
+
+        public OpenAiResponseBody Request(OpenAiMultimodalRequestBody body)
+        {
+            var settings = new JsonSerializerSettings { NullValueHandling = NullValueHandling.Ignore };
+            var jsonRequestBody = JsonConvert.SerializeObject(body, settings);
+
+            return Send(jsonRequestBody, RedactInlineData(jsonRequestBody));
+        }
+
+        /// <summary>
+        /// Do logu se neuklada obsah vlozenych souboru / obrazku (base64 data URL)
+        /// </summary>
+        private static string RedactInlineData(string json)
+        {
+            return Regex.Replace(json,
+                "\"data:([a-zA-Z0-9/+.\\-]+);base64,([^\"]*)\"",
+                m => $"\"data:{m.Groups[1].Value};base64,<{m.Groups[2].Value.Length} chars>\"");
+        }
+
+        private OpenAiResponseBody Send(string jsonRequestBody, string jsonForLog)
+        {
+            int attempt = 0;
 
             while (attempt < MaxRetries)
             {
@@ -41,7 +66,7 @@ namespace Elsa.Integration.ChatGpt
                     attempt++;
                     _log.Info($"Attempt {attempt} - Sending request to OpenAI API.");
 
-                    using (var httpClient = new HttpClient())
+                    using (var httpClient = new HttpClient { Timeout = TimeSpan.FromMinutes(3) })
                     {
                         httpClient.DefaultRequestHeaders.Add("Authorization", $"Bearer {_config.ApiKey}");
 
@@ -60,8 +85,8 @@ namespace Elsa.Integration.ChatGpt
                             _log.Error("Cannot read http response");
                         }
 
-                        _log.SaveRequestProtocol("POST", OpenAiUrl, jsonRequestBody, responseBody);
-                        SaveAiLog(jsonRequestBody, responseBody);
+                        _log.SaveRequestProtocol("POST", OpenAiUrl, jsonForLog, responseBody);
+                        SaveAiLog(jsonForLog, responseBody);
 
                         if (httpResponse.IsSuccessStatusCode)
                         {
@@ -101,7 +126,7 @@ namespace Elsa.Integration.ChatGpt
                 catch (Exception ex)
                 {
                     _log.Error($"Error during request attempt {attempt}.", ex);
-                    SaveAiLog(jsonRequestBody, ex.ToString());
+                    SaveAiLog(jsonForLog, ex.ToString());
 
                     if (attempt >= MaxRetries)
                     {

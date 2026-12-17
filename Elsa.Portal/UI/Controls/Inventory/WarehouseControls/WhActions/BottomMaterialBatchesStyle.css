@@ -164,3 +164,9 @@
 #loadOlderBatches:hover {
     opacity:1;
 }
+
+.whBatchUploadHint {
+    font-size: 0.8em;
+    color: #888;
+    margin-top: 4px;
+}

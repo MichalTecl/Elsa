@@ -7,6 +7,6 @@ namespace Elsa.Apps.Invoices
         /// <summary>
         /// Zalozi / aktualizuje dodavatelskou fakturu z nahraneho souboru
         /// </summary>
-        InvoiceUploadResult ProcessFile(InvoiceModel model, string fileName, byte[] fileContent, bool allowUpdateOfUnprocessed);
+        InvoiceUploadResult ProcessFile(string fileName, byte[] fileContent, bool allowUpdateOfUnprocessed);
     }
 }

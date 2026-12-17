@@ -85,6 +85,9 @@
     <Compile Include="PurchaseInvoices\PurchaseInvoicePriceCalculator.cs" />
     <Compile Include="PurchaseInvoices\PurchaseInvoiceRepository.cs" />
     <Compile Include="PurchaseInvoices\PurchaseInvoiceTexts.cs" />
+    <Compile Include="PurchaseInvoices\Reading\AiInvoiceDocumentReader.cs" />
+    <Compile Include="PurchaseInvoices\Reading\InvoiceFileType.cs" />
+    <Compile Include="PurchaseInvoices\Reading\PurchaseInvoiceAiConfig.cs" />
     <Compile Include="PurchaseInvoices\Validation\InvoiceHeadValidator.cs" />
     <Compile Include="PurchaseInvoices\Validation\InvoicePeriodValidator.cs" />
     <Compile Include="PurchaseInvoices\Validation\InvoiceRowsValidator.cs" />
@@ -117,6 +120,10 @@
     <ProjectReference Include="..\Elsa.Common\Elsa.Common.csproj">
       <Project>{D4607E8C-A5D2-423A-8C78-56B188C567ED}</Project>
       <Name>Elsa.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Elsa.Integration.ChatGpt\Elsa.Integration.ChatGpt.csproj">
+      <Project>{9737fae0-50c6-4588-8c7b-db881e349585}</Project>
+      <Name>Elsa.Integration.ChatGpt</Name>
     </ProjectReference>
     <ProjectReference Include="..\Elsa.Core.Entities.Commerce\Elsa.Core.Entities.csproj">
       <Project>{91481B08-E437-474D-9793-A135F1DB465C}</Project>

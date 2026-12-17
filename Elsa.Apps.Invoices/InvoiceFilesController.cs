@@ -30,7 +30,7 @@ namespace Elsa.Apps.Invoices
         }
 
         /// <summary>
-        /// Nahraje XLS faktury a zalozi / aktualizuje rozpracovanou dodavatelskou fakturu.
+        /// Nahraje soubor faktury (XLSX podle sablony, PDF, sken / foto, jiny Excel) a zalozi / aktualizuje rozpracovanou dodavatelskou fakturu.
         /// Aktualizace existujici rozpracovane faktury jen s query parametrem allowUpdate=true, jinak vrati zadost o potvrzeni.
         /// </summary>
         public InvoiceUploadResult UploadInvoiceFile(RequestContext context)
@@ -46,15 +46,9 @@ namespace Elsa.Apps.Invoices
                 content = buffer.ToArray();
             }
 
-            InvoiceModel deserializedModel;
-            using (var stream = new MemoryStream(content))
-            {
-                deserializedModel = XlsxSerializer.Instance.Deserialize<InvoiceModel>(stream);
-            }
-
             var allowUpdate = "true".Equals(context.HttpContext.Request.QueryString["allowUpdate"], System.StringComparison.InvariantCultureIgnoreCase);
 
-            return _invoiceFileProcessor.ProcessFile(deserializedModel, Path.GetFileName(file.FileName), content, allowUpdate);
+            return _invoiceFileProcessor.ProcessFile(Path.GetFileName(file.FileName), content, allowUpdate);
         }
     }
 }

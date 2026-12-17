@@ -2,7 +2,7 @@
 
     <div class="whBatchToolbar">
         <button type="button" class="whBatchToolbarBut" title="Ruční naskladnění" event-bind="click:createNewBatch"><i class="fas fa-plus"></i></button>
-        <button type="button" class="whBatchToolbarBut" title="Naskladnění ze souboru" event-bind="click:openUploadDialog"><i class="far fa-file-excel"></i></button>
+        <button type="button" class="whBatchToolbarBut" title="Naskladnění ze souboru (faktura)" event-bind="click:openUploadDialog"><i class="far fa-file-alt"></i></button>
     </div>
 
     <!-- Rucni naskladneni -->
@@ -115,7 +115,8 @@
             <form id="xlsPanel" event-bind="submit:onInvoiceFilePasted($fuXlsInvoice)" onsubmit="return false">
                 <div class="formRow">
                     <label>Soubor</label>
-                    <input type="file" lt-name="fuXlsInvoice" />
+                    <input type="file" lt-name="fuXlsInvoice" accept=".xlsx,.pdf,.jpg,.jpeg,.png,.webp,.gif,image/*,application/pdf" />
+                    <div class="whBatchUploadHint">XLSX podle šablony, nebo PDF / sken / fotka faktury. Rozpoznání PDF a skenu může trvat i desítky sekund.</div>
                 </div>
                 <div class="formActions">
                     <button type="button" class="butCancel" title="Zrušit" event-bind="click:closeUploadDialog"></button>

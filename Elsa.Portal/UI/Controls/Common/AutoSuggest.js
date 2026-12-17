@@ -79,8 +79,14 @@ app.ui.autosuggest = app.ui.autosuggest || function (container, itemsSource, arg
     /*the autocomplete function takes two arguments,
   the text field element and an array of possible autocompleted values:*/
     var currentFocus;
+    var suppressInputHandling = false;
     /*execute a function when someone writes in the text field:*/
     inp.addEventListener("input", function (e) {
+
+        // input event vyvolany nami po vyberu hodnoty nema znovu otevirat nabidku
+        if (suppressInputHandling) {
+            return false;
+        }
 
         this.customizerContext = this.customizer.initContext(this);
         var a, b, i, val = this.customizer.toSearchExpression(this.value, this.customizerContext);
@@ -113,16 +119,23 @@ app.ui.autosuggest = app.ui.autosuggest || function (container, itemsSource, arg
                     if (matcher.match(arr[i])) { //    natcharmap.denat(arr[i].toUpperCase()).indexOf(natcharmap.denat(val.toUpperCase())) > -1) {
                         /*create a DIV element for each matching element:*/
                         b = document.createElement("DIV");
-                        /*make the matching letters bold:*/
-                        b.innerHTML = "<strong>" + arr[i].substr(0, val.length) + "</strong>";
-                        b.innerHTML += arr[i].substr(val.length);
-                        /*insert a input field that will hold the current array item's value:*/
-                        b.innerHTML += "<input type='hidden' value='" + arr[i] + "'>";
+                        var itemText = String(arr[i]);
+                        /*make the matching letters bold (textContent - hodnota se nesmi interpretovat jako HTML):*/
+                        var strong = document.createElement("strong");
+                        strong.textContent = itemText.substr(0, val.length);
+                        b.appendChild(strong);
+                        b.appendChild(document.createTextNode(itemText.substr(val.length)));
+                        /*hodnota polozky se drzi primo na elementu (drive hidden input - rozbijel se na apostrofu):*/
+                        b["__autosuggestValue"] = itemText;
+                        /*mousedown nesmi vzit inputu fokus - jinak prohlizec vyvola nativni change s rozepsanym textem drive, nez se nastavi vybrana hodnota:*/
+                        b.addEventListener("mousedown", function (e) {
+                            e.preventDefault();
+                        });
                         /*execute a function when someone clicks on the item value (DIV element):*/
                         b.addEventListener("click",
                             function(e) {
                                 /*insert the value for the autocomplete text field:*/
-                                var chosenValue = this.getElementsByTagName("input")[0].value;
+                                var chosenValue = this["__autosuggestValue"];
                                 inp.customizer.applySelectedValue(chosenValue, inp, inp.customizerContext);
                                 
                                 dispatchValueChangedEvents();
@@ -191,13 +204,19 @@ app.ui.autosuggest = app.ui.autosuggest || function (container, itemsSource, arg
     }
     function dispatchValueChangedEvents() {
         if ("createEvent" in document) {
+            // bubbles = true - stejne jako nativni change / input, aby o zmene vedely i handlery na nadrazenych prvcich
             var changeEvent = document.createEvent("HTMLEvents");
-            changeEvent.initEvent("change", false, true);
+            changeEvent.initEvent("change", true, true);
             inp.dispatchEvent(changeEvent);
 
             var inputEvent = document.createEvent("HTMLEvents");
-            inputEvent.initEvent("input", false, true);
-            inp.dispatchEvent(inputEvent);
+            inputEvent.initEvent("input", true, true);
+            suppressInputHandling = true;
+            try {
+                inp.dispatchEvent(inputEvent);
+            } finally {
+                suppressInputHandling = false;
+            }
         } else {
             inp.fireEvent("onchange");
             inp.fireEvent("oninput");

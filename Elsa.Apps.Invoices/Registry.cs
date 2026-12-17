@@ -1,4 +1,5 @@
 ﻿using Elsa.Apps.Invoices.PurchaseInvoices;
+using Elsa.Apps.Invoices.PurchaseInvoices.Reading;
 using Elsa.Apps.Invoices.PurchaseInvoices.Validation;
 using Robowire;
 
@@ -16,6 +17,7 @@ namespace Elsa.Apps.Invoices
             setup.For<PurchaseInvoiceValidationRunner>().Use<PurchaseInvoiceValidationRunner>();
             setup.For<PurchaseInvoiceFacade>().Use<PurchaseInvoiceFacade>();
             setup.For<PurchaseInvoiceBatchDeletionHandler>().Use<PurchaseInvoiceBatchDeletionHandler>();
+            setup.For<AiInvoiceDocumentReader>().Use<AiInvoiceDocumentReader>();
 
             setup.Collect<IPurchaseInvoiceValidator>();
             setup.For<InvoiceHeadValidator>().Use<InvoiceHeadValidator>();
