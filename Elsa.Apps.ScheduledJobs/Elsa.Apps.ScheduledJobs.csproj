@@ -93,6 +93,13 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+    <None Include="sencha.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Script\Apps\Jobs\ScheduledJobs.VM.js" />
+    <Content Include="UI\Widgets\Jobs\ScheduledJobsWidget.html" />
+    <Content Include="UI\Pages\Settings\SettingsPage.html" />
+    <Content Include="UI\Widgets\Sys\SystemWidget.html" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

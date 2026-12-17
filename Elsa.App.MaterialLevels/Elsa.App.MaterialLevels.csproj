@@ -135,6 +135,7 @@
     <Content Include="UI\Controls\MaterialLevels\InspectorActions\MaterialDeliveryExpectationPostpone.html" />
     <Content Include="UI\Controls\MaterialLevels\MaterialLevels.css" />
     <Content Include="UI\Controls\MaterialLevels\MaterialLevelsDetail.html" />
+    <Content Include="UI\Pages\Inventory\MaterialLevels.html" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

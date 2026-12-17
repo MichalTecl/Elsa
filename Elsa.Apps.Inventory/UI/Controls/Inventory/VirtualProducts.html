@@ -1,0 +1,95 @@
+﻿<div class="panel w4" id="virtualProductsEditorPanel">
+    <div class="panelContent" id="vpsUi">
+        <div id="vpsSearch">
+            <div class="searchPanel" style="width:100%">
+                <input type="text" id="tbVpsQuery" />
+                <button event-bind="click:search($tbVpsQuery.value)" class="fa fa-search"></button>
+            </div>
+        </div>
+        <div class="virtualProductsListContainer" >
+            <button event-bind="click:createNewVp" class="addVirtualProductBut"><i class="fas fa-plus"></i></button>
+            <div id="vpsList"  class="listContainer">
+
+                <div lt-name="vpItemTemplate" class="vpsContainer lt-template">
+                    <div data-bind="class.hidden:editMode" class="virtualProductItemView showButtonsOnHover simpleListItem">
+                        <div data-bind="text:Name" class="vpsTitle"></div>
+                        <i class="fas fa-edit faButton" event-bind="click:editVp(VirtualProductId)"></i>
+                    </div>
+                    <div data-bind="class!.hidden:editMode" class="virtualProductEditItem">
+                        <i class="fas fa-hashtag"></i>
+                        <input data-bind="value:unhashedName" event-bind="change:updateModelName(this.value, VM)" />
+                        
+                        <div class="materialEditContainer">
+                            <div class="containsTitle">Skládá se z:</div>
+                            <div class="materialEditor" lt-name="materialEditPlaceholder"></div>
+                        </div>
+                        
+                        <div class="itemEditFoot">
+                            <i class="far fa-trash-alt faButton" event-bind="click:deleteVm(VM)"></i>
+                            <button event-bind="click:save(VM)"><i class="fas fa-check"></i></button>
+                            <button event-bind="click:cancelEdit"><i class="fas fa-times"></i></button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    lt.element("virtualProductsEditorPanel").withModel("app.virtualProductsEditor.vm").attach(function (vpsList, vpItemTemplate) {
+        
+        var vpItemController = function (materialEditPlaceholder) {
+            app.ui.MaterialList.renderTo(materialEditPlaceholder);
+        };
+
+        this.bind(function (selectedVirtualProducts) {
+
+            lt.generate(vpsList,
+                vpItemTemplate,
+                selectedVirtualProducts,
+                function(vp) { return vp.VirtualProductId; },
+                vpItemController);
+        });
+
+        this.search = function(query) {
+            app.virtualProductsEditor.vm.loadVirtualProducts(query);
+        };
+
+        this.editVp = function(vpid) {
+            app.virtualProductsEditor.vm.setVirtualProductEdit(vpid);
+        };
+
+        this.createNewVp = function() {
+            app.virtualProductsEditor.vm.setVirtualProductEdit(-1);
+        };
+
+        this.cancelEdit = function() {
+            app.virtualProductsEditor.vm.cancelVpEdit();
+        };
+
+        this.save = function(model) {
+            console.log(model);
+
+            app.virtualProductsEditor.vm.saveVirtualProduct(model);
+        };
+
+        this.updateModelName = function(newName, model) {
+            model.unhashedName = newName;
+            lt.notify(this);
+        };
+
+        this.deleteVm = function(model) {
+            var cfm = confirm("Opravdu vymazat '" + model.Name + "'?");
+            if (!cfm) {
+                return;
+            }
+
+            app.virtualProductsEditor.vm.deleteVirtualProduct(model.VirtualProductId);
+        };
+    });
+</script>

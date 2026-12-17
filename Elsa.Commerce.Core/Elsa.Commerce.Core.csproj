@@ -288,6 +288,13 @@
     <Content Include="SQL\20260908_001_MissingPaymentsIndex.sql" />
     <Content Include="SQL\20260929_001_vwOrderDiscount_PriceMultiplier.sql" />
     <Content Include="SQL\20260929_002_PurchaseOrderPurchaseDateIndex.sql" />
+    <Content Include="SQL\20200430-001 vwSmallestUnit.sql" />
+    <Content Include="SQL\20201011-001 vwOrderItems.sql" />
+    <Content Include="SQL\20201011-002 vwBatchKeyAvailableAmount.sql" />
+    <Content Include="SQL\20201011-003 indexes.sql" />
+    <Content Include="SQL\20201011-099 LoadBatchesReport.sql" />
+    <Content Include="SQL\20201017-001 GetMaterialResolution.sql" />
+    <Content Include="SQL\20230713_001_DisableOrderHistoryTrigger.sql" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

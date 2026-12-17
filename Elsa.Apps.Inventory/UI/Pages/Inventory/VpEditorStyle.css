@@ -1,0 +1,507 @@
+.mappablesEditor #mappablesList {
+}
+
+#mappablesList .mappableContainer {
+    background-color: #ffffff;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    margin-left: 4px;
+    margin-right: 4px;
+    border: 1px solid #00f0f0;
+    border-radius: 4px;
+    padding: 4px;
+    min-height: 50px;
+}
+
+.mappableVirtualsContainer {
+    margin-left: 20px;
+    margin-bottom: 10px;
+}
+
+.mappableTitle {
+    font-weight: bold;
+    font-size: 1.2em;
+}
+
+.mappableItemName {
+    cursor: pointer;
+    color: blue;
+    text-decoration: underline;
+}
+
+.mappableVirtualItemContainer {
+    margin-top: 5px;
+}
+
+.unlinkButton {
+    margin-left: 8px;
+    font-size: 0.7em;
+    cursor: pointer;
+}
+
+.tagLinkButton {
+    margin-left: 20px;
+}
+
+.fa-cubes {
+    opacity: 0.7;
+    font-size: 0.8em;
+}
+
+.virtualProductItemView {
+    display: flex;
+}
+
+.addVirtualProductBut {
+    margin-right: 8px;
+    font-size: 1em;
+}
+
+.virtualProductsListContainer {
+    margin-top: 10px;
+}
+
+.virtualProductEditItem {
+    margin-top: 20px;
+    border: 1px solid #eeeeee;
+    padding: 4px;
+    margin-bottom: 30px;
+    width: 620px;
+}
+
+.itemEditFoot {
+    margin-top: 10px;
+    margin-left: 494px;
+}
+
+    .itemEditFoot > button {
+        min-width: 60px;
+    }
+
+.virtualProductEditItem > input {
+    min-width: 600px !important;
+}
+
+.materialSuggestions div[lt-selected-item="1"] {
+    font-weight: bold;
+}
+
+.materialEntryInput {
+    min-width: 450px;
+    margin-bottom: 0 !important;
+}
+
+    .materialEntryInput:not(:focus):valid {
+        border: none;
+        background-color: transparent !important;
+    }
+
+.matListMainContainer {
+    margin-left: 30px;
+    border-left: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    border-bottom-left-radius: 10px;
+}
+
+.addMaterialtoVpButton {
+    margin-top: 5px;
+    margin-left: 5px;
+}
+
+.containsTitle {
+    margin-top: 8px;
+    margin-bottom: 3px;
+    margin-left: 16px;
+    font-weight: bold;
+    color: #777799;
+}
+
+.matListMainContainer .fa-minus {
+    display: none;
+    margin-left: 4px;
+}
+
+div[lt-name="errorsDisplay"] {
+    color: red;
+    padding-top: 5px;
+}
+
+.materialSuggestionItem {
+    margin-top: 18px;
+}
+
+.materialSuggestions:last-child {
+    margin-bottom: 25px;
+}
+
+.materialSuggestions {
+    background-color: #eeeeee;
+    margin-top: 0px;
+    padding: 4px;
+    max-width: 442px;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+    .materialSuggestions > div {
+        margin: 6px;
+    }
+
+    .materialSuggestions:empty {
+        display: none;
+    }
+
+#mainTab {
+    margin-top: 0 !important;
+}
+
+#userPanel {
+    margin-bottom: 0 !important;
+}
+
+.virtualProductEditItem > div.itemEditFoot > i {
+    position: absolute;
+    left: 25px;
+}
+
+div.containsTitleContainer > input {
+    width: 100px;
+}
+
+.materialEditItem {
+    margin-top: 20px;
+    border: 1px solid #eeeeee;
+    padding: 4px;
+    margin-bottom: 30px;
+    width: 620px;
+}
+
+.materialEditOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 30, 45, 0.45);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    z-index: 2000;
+    padding: 24px;
+    overflow: auto;
+    box-sizing: border-box;
+}
+
+.materialEditDialog {
+    background: #fff;
+    border: 1px solid #d7dfeb;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+    width: min(760px, calc(100vw - 48px));
+    max-width: calc(100vw - 48px);
+    margin: 0 auto;
+    overflow: visible;
+    box-sizing: border-box;
+}
+
+.materialEditDialog .materialEditItem {
+    margin-top: 0;
+    margin-bottom: 0;
+    border: none;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.materialEditDialog .materialEditItem > input {
+    min-width: 0 !important;
+    width: 100%;
+    box-sizing: border-box;
+    display: block;
+}
+
+.materialEditDialog .materialEditItem > input.materialNameInput,
+.materialEditDialog .materialNameInput {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    display: block !important;
+    box-sizing: border-box !important;
+}
+
+.materialEditDialog .materialEditContainer,
+.materialEditDialog .materialEditFlags,
+.materialEditDialog .itemEditFooter {
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.materialEditDialog .thresholdContainer > input,
+.materialEditDialog .materialLevelReportingGroupContainer input,
+.materialEditDialog .orderFulfillDaysContainer input {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.materialEditDialog .itemEditFooter {
+    padding-bottom: 4px;
+}
+
+@media (max-width: 820px) {
+    .materialEditOverlay {
+        padding: 12px;
+    }
+
+    .materialEditDialog {
+        width: calc(100vw - 24px);
+        max-width: calc(100vw - 24px);
+    }
+
+    .materialEditDialog .materialEditItem {
+        padding: 12px;
+    }
+}
+
+    .materialEditItem > div.itemEditFoot > i {
+        position: absolute;
+        left: 25px;
+    }
+
+div.containsTitleContainer > input {
+    width: 100px;
+}
+
+.addMaterialProductBut {
+    margin-top: 8px;
+    margin-bottom: 10px;
+}
+
+.materialsToolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.materialsFilterInput {
+    width: 320px;
+    max-width: 100%;
+    margin-bottom: 0 !important;
+}
+
+.materialsOverviewTableHeader,
+.materialsOverviewRow {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr) minmax(220px, 1.4fr) 32px;
+    column-gap: 12px;
+    align-items: center;
+}
+
+.materialsOverviewTableHeader {
+    padding: 8px 10px;
+    font-size: 0.85em;
+    font-weight: bold;
+    color: #5d6b83;
+    background: linear-gradient(180deg, #f7f9fc 0%, #eef3f8 100%);
+    border: 1px solid #dde6f0;
+    border-bottom: none;
+}
+
+.simpleListItem {
+    padding: 10px;
+}
+
+    .simpleListItem:hover {
+        background-color: #f5f8fc;
+    }
+
+.listContainer {
+    border: 1px solid #dde6f0;
+    overflow: hidden;
+}
+
+.materialItemContainer + .materialItemContainer .materialsOverviewRow {
+    border-top: 1px solid #edf1f6;
+}
+
+.materialOverviewNameCell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.materialOverviewNameCell .materialTitle {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.materialOverviewFieldCell input {
+    width: 100%;
+    margin-bottom: 0 !important;
+}
+
+.materialOverviewActionCell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.materialOverviewActionCell .faButton {
+    cursor: pointer;
+}
+
+.materialsOverviewRow input {
+    cursor: text;
+}
+
+body, html {
+    background-color: white !important;
+}
+
+.materialEditFlags {
+    margin-top: 5px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    padding-left: 8px;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+    .materialEditFlags label {
+        font-size: 0.8em;
+        margin-top: 0.2em;
+    }
+
+.thresholdContainer > input {
+    width: 100px;
+    margin-left: 20px;
+}
+
+.abandonedPolicyContainer > input {
+    width: 70px;
+    margin-left: 4px;
+    margin-right: 4px;
+}
+
+.abadnonedPolicyContainer {
+    background-color: #f7f7f7;
+    margin-left: 20px;
+    padding-left: 4px;
+}
+
+    .abadnonedPolicyContainer i {
+        font-size: 0.8em;
+    }
+
+    .abadnonedPolicyContainer .radioWithLabelContainer {
+        margin-left: 4px;
+    }
+
+    .abadnonedPolicyContainer .abdReportingGroup {
+        margin-left: 20px;
+        margin-bottom: 10px;
+    }
+
+.abdReportingGroup .prefixedTextbox {
+    height: 2.14285714em;
+    line-height: 1.4285714285714;
+    padding: 4px 5px;
+    border: 1px solid #ccc;
+    border-radius: 3.01px;
+    box-sizing: border-box;
+    font-size: inherit;
+    margin: 0;
+    max-width: 250px;
+    width: 100%;
+    vertical-align: baseline;
+    background-color: rgb(250, 255, 189) !important;
+}
+
+    .abdReportingGroup .prefixedTextbox input {
+        border-top: 1px solid #ccc;
+        border-bottom: 1px solid #ccc;
+        border-radius: 0px;
+        border-left: 1px solid transparent;
+        border-right: 1px solid transparent;
+    }
+
+.itemEditFooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+    .itemEditFooter .materialCommandIcons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .itemEditFooter .materialHideControl {
+        display: flex;
+        gap: 5px;
+    }
+
+    .itemEditFooter .materialEditButtons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .itemEditFooter button {
+        width: 60px;
+    }
+
+.hiddenMaterialItem {
+    opacity: 0.7;
+    text-decoration: line-through;
+}
+
+.orderFulfillDaysContainer {
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+
+/* =========================
+   Expirace – minimalistický layout
+   ========================= */
+
+.materialFlagEdit.expirationMonthsContainer,
+.materialFlagEdit.distributorExpirationLimitContainer,
+.materialFlagEdit.retailExpirationLimitContainer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+/* oddělení celé skupiny expirace od ostatních polí */
+.materialFlagEdit.expirationMonthsContainer {
+    margin-top: 24px;
+}
+
+.materialFlagEdit.retailExpirationLimitContainer {
+    margin-bottom: 24px;
+}
+
+    /* label vlevo */
+    .materialFlagEdit.expirationMonthsContainer .stackLeft,
+    .materialFlagEdit.distributorExpirationLimitContainer .stackLeft,
+    .materialFlagEdit.retailExpirationLimitContainer .stackLeft {
+        min-width: 320px; /* sjednotí zarovnání inputů */
+    }
+
+    .materialFlagEdit.expirationMonthsContainer label,
+    .materialFlagEdit.distributorExpirationLimitContainer label,
+    .materialFlagEdit.retailExpirationLimitContainer label {
+        margin: 0;
+        font-size: 13px;
+    }
+
+    /* input vpravo */
+    .materialFlagEdit.expirationMonthsContainer input,
+    .materialFlagEdit.distributorExpirationLimitContainer input,
+    .materialFlagEdit.retailExpirationLimitContainer input {
+        width: 80px;
+    }

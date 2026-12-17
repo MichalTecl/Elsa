@@ -1,0 +1,95 @@
+Tak. A teď větší změny - je to jednak vylepšení stávajícícho procesu, druhak příprava na blížící se hodně velkou překopávku vstupu těch faktur. O co jde - teď se vlastně přechroustá XLS a buď to na něčem failne, nebo se rovnou založí šarže a je hotovo. Ještě k tomu tam asi dochází ve stejném flow i k rozpočítání ceny dopravy mezi položky, konverzi měn atd. Tohle je třeba změnit - založíme strukturu na samotné dodavatelské faktury. 
+
+Pokaždé, když user uploadne ten excel, vytvori se v systemu zaznam te faktury. Probehne validace a pak se ukaze dialog s fakturou bud k editaci, nebo potvrzeni. Teprve potom, pokud nejsou zadne nevyresene validacni problemy, dojde k vytvoreni tech MaterialBatch zaznamu.
+
+Pokud jsou validacni chyby, nesmi se vytvorit zadne sarze a tahle faktura je videt v seznamu rozpracovanych faktur v Else, ktery bude v tabu Naskladneni nad tim stavajcim vypisrem sarzi. Viitelny bude pouze tehdy, pokud nejake rozpracovane faktury jsou. V tom seznamu pujde kazdou z nich otevrit zase do toho konfirmacniho dialogu, pripadne smazat.
+
+
+logicke stavy PurchaseInvoice:
+
+1. rozpracovana - nebyly vytvoreny zadne sarze
+2. zpracovana - sarze jiz byly vytvoreny
+
+
+Duplicity: fakturu povazujeme za jedinecnou v kombinaci cislo FA + dodavatel. Pokud tedy upladujeme fakturu, jejiz kombinace dodavatel + cislo FA uz existuje, bere se to jako update stavajici PurchaseInvoice. Update se tyka jen rozpracovanych faktur. Pokud je kandidatni faktura jiz zpracovana, proste se zalozi dalsi (a zalozeni sarzi se stejnym cislem FA pro stejneho dodavatele potom neprojde validaci)
+
+!!! oh fuckup - zda se, ze bude treba zakazat mazani sarzi, ktere vznikly z faktury, ktera obsahuje vic nez jednu polozku. Ano, to je ted nutne - nemuzeme smazat jednu sarzi z faktury, podle ktere vzniklo vice sarzi... Dodatece pridame nastroje na reseni tohoto.
+
+
+PurchaseInvoice
+    Id : int
+	InvoiceNumber : string
+	IssueDt : string?
+	SupplierName : string?
+	CurrencySymbol : string?
+	ShippingCostText : string?
+	TotalPriceText : string?
+	InsertDt : DateTime -- kdy byl zaznam vlozen
+	InsertUserId : User.Id -- kym byl vlozen
+	UpdateDt : DateTme? -- kdy byl naposeldy zmenen 
+	UpdateUserId: User.Id -- kym byl zmenen
+	Note : string? -- interni poznamka	
+	SourceDocumentName : string? -- nazev vstupniho dokumentu
+	SourceDocumentContent : byte[] ?  -- zde je ulozen obsah souboru, ze ktereho faktura vznikla. (zatim ten nas XLS, v budoucnu treba pdf)  
+	
+
+PurchaseInvoiceRow
+	Id : int
+	InvoiceId : PurchaseInvoice.Id	
+	SupplierBatchIdentifier : string? -- muze byt od dodavatele
+	BatchNumber : string? -- vychozi jako od dodavatele, nebo nastaveno uzivatelem, nebo null pokud se ma vygenerovat automaticky (pokud material.AutomaticBatches)
+	SupplierMaterialIdentifier : string? -- oznaceni nazvu polozky od dodavatele
+	MaterialId : Material.Id -- material prirazeny uzivatelem (nebo aut. rozpoznani - bud pokud je SupplierMaterialIdentifier presne Material.Name, nebo byl v minulosti stejnemu SupplierMaterialIdentifier uz priraze MaterialId)
+	AmountText : string? -- z faktury, muze byt zmenen uzivatelem
+	UnitSymbol : string? -- z faktury, muze byt zmenen uzivatelem
+    UntaxedPriceText : string? -- z faktury, muze byt zmenen uzivatelem	
+	MaterialBatchId : MaterialBatch.Id -- reference na sarzi, ktera vznila z tohoto radku (nezapomenout, ze se tady musi nastavit null, pokud se sarze smaze)
+	ConfirmDt : DateTime? -- kdy doslo k uspesnemu vytvoreni sarze (MaterialBatch)
+	ConfirmUserId: User.Id? -- kdo spustil vytvoreni sarzi
+	ExcludeDt : DateTime? -- EXCLUDE radku - muze byt, ze na fakture je neco, co vubec nema do Elsy vstoupit. Takovy radek teda muze user excludnout a uz se neresi zadne validace a nic dalsiho
+	ExcludeUSerId : User.Id 
+		
+	
+PurchaseInvoiceValidation
+	Id : int
+	InvoiceId : PurchaseInvoice.Id
+	RowId : PurchaseInvoiceRow.Id? -- muze se tykat konkretniho radku faktury
+	Message : string
+	IsWarning : bool
+	AuthorId : User.Id
+	DetectDt : DateTime
+	ResolveDt : DateTime? -- bud nebyl pri dalsi iteraci uz problem nalezen (byla opravena data), nebo slo je no warning a user jej approvnul. Dulezite je, aby vystup validatoru generoval pro stejny issue stejny text, takze se podle Message pozna, jestli jde o uz approvnuty warning, pripadne pokud uz vystup z vaidatoru tenhe problem neobsahuje, tak astavit resolve tomu konkretnimu problemu
+	ResolveUserId : User.Id?
+	
+	
+	
+	
+Predstavuju si, ze bude v jednom namespace hromada classes asi cca takhle:
+
+InvoiceValidationResult
+	RowId : int?
+	IsWarning : bool
+	Message : string
+
+IPurchaseInvoiceValidator
+		IEnumerable<InvoiceValidationResult> Validate(IPurchaseInvoice invoice)
+	
+Ty si posbira DI a vsechny je vzdy postupne provola	
+
+
+Krome validaci, ktere jsou logicky jasne a uz v systemu existuji neboi by mely, vypisuju, co me napaldo navic:
+
+
+ERROR: naskladnujete do mesice, kde uz existuje balicek ucetnich data
+WARNING: naskladnujete do jineho nez aktualniho mesice
+
+WARNING: jednotkova cena materialu je o XY% odlisna od minuleho naskladneni -- tady jde o to, ze se treba nekdo splete v desetinne carce a system by mel zachytit, ze co jsme minule kupovali za 10 kc/kg ted stoji 1 kc/kg nebo 100 kc/kg. Asi bych tam dal rekneme 10% jako threshold 
+
+WARNING: stejny dodavatel v minulosti pouzival jinou menu
+
+WARNING: Stejny dodavatel v minulosti pouzival cenu dopravy, ale ted je nula
+
+WARNING: Stejny nazev materialu od dodavatele byl v minulosti prirazen k jinemu materialu v Else 
+ 	
+	
+MaterialBatch dostane novy sloupec PurchaseInvoiceRowId : PurchaseInvoiceRow.Id?	

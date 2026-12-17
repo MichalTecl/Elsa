@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script>
+        var can = {%this_user_stuff%};
+        var __release = "%releasetag%";
+    </script>
+    <title>ELSA</title>
+    <meta charset="utf-8" />
+    <script src="/Bundles/Bundle.ashx?bundle=Lanta"></script>
+    <script src="/Script/Apps/User/UserVM.js"></script>
+    <script src="/UI/Controls/Common/PickItemDialog.js"></script>
+    <link href="/Style/Appearance.css" rel="stylesheet" />
+    <link href="/Style/Layout.css" rel="stylesheet" />
+    <link rel="stylesheet"
+          href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"
+          crossorigin="anonymous" />
+    <link href="VpEditorStyle.css" rel="stylesheet" />
+    <script src="/UI/Controls/Common/TabControl.js"></script>
+    <script src="/UI/Controls/Common/MaterialList/MaterialListVm.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+    <script src="/Script/Apps/Inventory/Material/MaterialHelper.js"></script>
+    <script src="/Script/Apps/Inventory/WarehouseActions/WarehouseActions.VM.js"></script>
+    <script src="../../Controls/Common/AutoSuggest.js"></script>
+    <div replace-by="/UI/Widgets/User/UserWidget.html"></div>
+    
+    <div class="panel w4" id="backPanel" style="display: none">
+        <i class="fas fa-chevron-left faButton" onclick="cancelProdBatchEdit()"></i>
+    </div>
+    
+<script>
+    function cancelProdBatchEdit() {
+        app.production.vm.cancelEdit();
+
+        var allChildren = document.getElementsByTagName("div");
+
+        for (var i = 0; i < allChildren.length; i++) {
+            var blist = allChildren[i];
+            if (blist.refreshBatchView) {
+                blist.refreshBatchView(1); 
+            }
+        }
+
+    }
+</script>
+
+<div class="panel w4" id="mainTab">
+
+    </div>
+
+    <script>
+        var tab = new app.ui.TabControl(document.getElementById("mainTab"));
+
+        if (can.MaterialBatchesViewer) {
+            tab.addTab("Šarže", "/UI/Controls/Inventory/BatchesOverview/BatchSearchUI.html", null, null, "batchSearch");
+        }
+
+        if (can.MaterialBatchesViewer && can.MaterialStockInApp) {
+            tab.addTab("Naskladnění", "/UI/Controls/Inventory/WarehouseControls/WhActions/BottomMaterialBatchesEdit.html", null, null, "batchPurchase");
+        }
+
+        if (can.MaterialBatchesViewer && can.ProductionApp) {
+            tab.addTab("Výroba", "/UI/Controls/Inventory/WarehouseControls/WhActions/Production/ProductionBatchesUI.html", null, null, "batchProduction");
+        }
+
+        if (can.MaterialBatchesViewer && can.BulkProduction) {
+            tab.addTab("Hromadná výroba", "/UI/Controls/Production/BulkProduction/BulkProduction.html", null, null, "bulkProduction");
+        }
+
+        if (can.StockEventsCreation) {
+            tab.addTab("Odpisy", "/UI/Controls/Inventory/WarehouseControls/WhActions/StockEventsEditor.html", null, null, "discards");
+        }
+
+        if (can.DirectSalesApp) {
+            tab.addTab("Prodejní akce", "/UI/Controls/Inventory/SaleEvents.html", null, null, "directSales");
+        }
+
+        app.urlBus.watch("findBatches", function() {
+            tab.selectTab("batchSearch");
+        });
+
+        app.urlBus.watch("setStockEvent", function() {
+            tab.selectTab("discards");
+        });
+
+        app.urlBus.watch("editSegment",
+            function() {
+                tab.selectTab("batchProduction");
+            });
+
+        app.urlBus.watch("setQuickProduction", function () { tab.selectTab("batchProduction"); });
+
+    </script>
+
+    <script src="/Script/Apps/Inventory/VirtualProducts/VirtualProductsVM.js"></script>
+    <div replace-by="/UI/Controls/Common/BusyOverlay.html"></div>
+</body>
+</html>
+<link href="/UI/Controls/Inventory/WarehouseControls/WhActions/Production/BatchInput.css" rel="stylesheet" />

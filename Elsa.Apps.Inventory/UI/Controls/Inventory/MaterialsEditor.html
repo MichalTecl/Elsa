@@ -1,0 +1,442 @@
+<div class="panel w4" id="materialsEditorPanel">
+    <div class="panelContent" id="matsUi">
+        <div class="materialsListContainer">
+            <div class="materialsToolbar">
+                <button event-bind="click:createNewMaterial" class="addMaterialProductBut restricted-MaterialEdits"><i class="fas fa-plus"></i></button>
+                <input type="text"
+                       lt-name="tbMatsQuery"
+                       class="materialsFilterInput"
+                       placeholder="Hledat materiál nebo skupinu"
+                       event-bind="focus:onFilterFocus(this);keyup:onFilterQueryChanged(this.value);change:onFilterQueryChanged(this.value)" />
+            </div>
+            
+            <div class="materialsOverviewTableHeader">
+                <div>Název</div>
+                <div>Minimální množství</div>
+                <div>Skupina v přehledu zásob</div>
+            </div>
+
+            <div id="materialsList" class="listContainer">
+
+                <div lt-name="materialItemTemplate" class="materialItemContainer lt-template">
+                    <div data-bind="class.hiddenMaterialItem:IsHidden;class.hidden:filteredOut" class="materialItemView materialsOverviewRow simpleListItem">
+                        <div class="materialOverviewNameCell" event-bind="click:editMaterial(Id)">
+                            <div data-bind="text:Name" class="materialTitle"></div>
+                        </div>
+                        <div class="materialOverviewFieldCell restricted-MaterialEdits">
+                            <input type="text"
+                                   data-bind="value:ThresholdText"
+                                   placeholder="není nastaveno"
+                                   event-bind="change:onThresholdTextChanged(VM, this.value)" />
+                        </div>
+                        <div class="materialOverviewFieldCell restricted-MaterialEdits">
+                            <input type="text"
+                                   data-bind="value:MaterialLevelReportingGroup"
+                                   placeholder="bez skupiny"
+                                   event-bind="change:onReportingGroupChanged(VM, this.value)" />
+                        </div>
+                        <div class="materialOverviewActionCell restricted-MaterialEdits">
+                            <i class="far fa-eye-slash faButton"
+                               data-bind="class.hidden:IsHidden"
+                               event-bind="click:hideMaterial(VM, $event)"></i>
+                            <i class="far fa-eye faButton"
+                               data-bind="class!.hidden:IsHidden"
+                               event-bind="click:unhideMaterial(VM, $event)"></i>
+                        </div>
+                    </div>
+                    <div data-bind="class!.hidden:editMode" class="materialEditOverlay">
+                        <div class="materialEditDialog" event-bind="click:stopEvent($event)">
+                        <div class="materialEditItem">
+                        <div class="wikilink">
+                            <a href="https://github.com/MichalTecl/Elsa/wiki/Materi%C3%A1l#nastaven%C3%AD-materi%C3%A1l%C5%AF-editor" target="_blank"></a>
+                        </div>
+
+                        <input class="materialNameInput" data-bind="value:Name" event-bind="change:updateModelName(this.value, VM)" />
+                        
+                        <div class="materialEditContainer">
+                            <div class="containsTitleContainer containsTitle">
+                                <i lt-name="lblNominalLeft"></i>
+                                <input required="required" data-bind="value:nominalAmountText" lt-name="tbNominalAmount" event-bind="change:onNominalAmountTextChanged(VM, this.value)" />
+                                <i lt-name="lblNominalRight"></i>
+                            </div>
+                            <div class="materialEditor" lt-name="materialEditPlaceholder"></div>
+
+                            <div class="materialEditFlags">
+                                <div class="materialFlagEdit stackLeft">
+                                    <input type="checkbox" lt-name="cbAutoBatches" data-bind="checked:AutomaticBatches" event-bind="change:onFlagChanged(VM, $cbAutoBatches.checked, $cbInvoice.checked, $cbPrice.checked, $cbSupplier.checked, $cbProdPrice.checked, $cbAutofinalize.checked, $cbDigital.checked)" />
+                                    <label>Automaticky spravovat šarže</label>
+                                </div>
+                                <div class="materialFlagEdit stackLeft">
+                                    <input type="checkbox" lt-name="cbInvoice" data-bind="checked:RequiresInvoice" event-bind="change:onFlagChanged(VM, $cbAutoBatches.checked, $cbInvoice.checked, $cbPrice.checked, $cbSupplier.checked, $cbProdPrice.checked, $cbAutofinalize.checked, $cbDigital.checked)" />
+                                    <label>Sledovat čísla faktur</label>
+                                </div>
+                                <div class="materialFlagEdit stackLeft">
+                                    <input type="checkbox" lt-name="cbPrice" data-bind="checked:RequiresPrice" event-bind="change:onFlagChanged(VM, $cbAutoBatches.checked, $cbInvoice.checked, $cbPrice.checked, $cbSupplier.checked, $cbProdPrice.checked, $cbAutofinalize.checked, $cbDigital.checked)" />
+                                    <label>Sledovat nákupní cenu</label>
+                                </div>
+                                <div class="materialFlagEdit stackLeft">
+                                    <input type="checkbox" lt-name="cbProdPrice" data-bind="checked:RequiresProductionPrice" event-bind="change:onFlagChanged(VM, $cbAutoBatches.checked, $cbInvoice.checked, $cbPrice.checked, $cbSupplier.checked, $cbProdPrice.checked, $cbAutofinalize.checked, $cbDigital.checked)" />
+                                    <label>Sledovat výrobní cenu</label>
+                                </div>
+                                <div class="materialFlagEdit stackLeft">
+                                    <input type="checkbox" lt-name="cbSupplier" data-bind="checked:RequiresSupplierReference" event-bind="change:onFlagChanged(VM, $cbAutoBatches.checked, $cbInvoice.checked, $cbPrice.checked, $cbSupplier.checked, $cbProdPrice.checked, $cbAutofinalize.checked, $cbDigital.checked)" />
+                                    <label>Sledovat dodavatele</label>
+                                </div>
+                                <!--
+    <div class="materialFlagEdit stackLeft">
+        <input type="checkbox" lt-name="cbAutofinalize" data-bind="checked:Autofinalization" event-bind="change:onFlagChanged(VM, $cbAutoBatches.checked, $cbInvoice.checked, $cbPrice.checked, $cbSupplier.checked, $cbProdPrice.checked, $cbAutofinalize.checked, $cbDigital.checked)" />
+        <label>Automatický odpad</label>
+    </div>
+        -->
+                                <div class="materialFlagEdit stackLeft">
+                                    <input type="checkbox" lt-name="cbDigital" data-bind="checked:CanBeDigital" event-bind="change:onFlagChanged(VM, $cbAutoBatches.checked, $cbInvoice.checked, $cbPrice.checked, $cbSupplier.checked, $cbProdPrice.checked, $cbAutofinalize.checked, $cbDigital.checked)" />
+                                    <label>Může být vyřízen v digitální podobě</label>
+                                </div>
+
+                                <div class="materialFlagEdit stackLeft">
+                                    <input type="checkbox" lt-name="cbUniqueBatchNumbers" data-bind="checked:UniqueBatchNumbers" event-bind="change:onNamedPropChanged(VM, 'UniqueBatchNumbers', this.checked)" />
+                                    <label>Unikátní čísla šarží</label>
+                                </div>
+
+                                <!-- threshold-->
+                                <div class="materialFlagEdit thresholdContainer">
+                                    <div class="stackLeft">
+                                        <input type="checkbox" lt-name="cbHasThreshold" data-bind="checked:HasThreshold" event-bind="change:onThresholdChanged(VM, $cbHasThreshold.checked, $tbThreshold.value)" />
+                                        <label>Varovat při minimálním množství</label>
+                                    </div>
+                                    <input data-bind="value:ThresholdText;class!.hidden:HasThreshold" lt-name="tbThreshold" event-bind="change:onThresholdChanged(VM, $cbHasThreshold.checked, $tbThreshold.value)" />
+                                </div>
+
+                                <!-- order fulfill days -->
+                                <div class="materialFlagEdit orderFulfillDaysContainer" data-bind="class.hidden:isManufactured">
+                                    <div class="stackLeft">
+                                        <label>Limit - max. počet dnů od objednání do naskladnění</label>
+                                    </div>
+                                    <input type="number"
+                                           data-bind="value:OrderFulfillDays;"
+                                           lt-name="tbFulfill"
+                                           event-bind="change:onNamedPropChanged(VM, 'OrderFulfillDays', this.value)" />
+                                </div>
+
+                                <!-- expiration -->
+                                <div class="materialFlagEdit expirationMonthsContainer">
+                                    <div class="stackLeft">
+                                        <label>Počet měsíců do expirace</label>
+                                    </div>
+                                    <input type="number"
+                                           data-bind="value:ExpirationMonths;"
+                                           lt-name="tbExpiration"
+                                           event-bind="change:onNamedPropChanged(VM, 'ExpirationMonths', this.value)" />
+                                </div>
+                                <div class="materialFlagEdit distributorExpirationLimitContainer">
+                                    <div class="stackLeft">
+                                        <label>Min. počet měsíců do expirace pro prodej VO</label>
+                                    </div>
+                                    <input type="number"
+                                           data-bind="value:DistributorExpirationLimit"
+                                           lt-name="tbExpiration"
+                                           event-bind="change:onNamedPropChanged(VM, 'DistributorExpirationLimit', this.value)" />
+                                </div>
+                                <div class="materialFlagEdit retailExpirationLimitContainer">
+                                    <div class="stackLeft">
+                                        <label>Min. počet měsíců do expirace pro prodej MO</label>
+                                    </div>
+                                    <input type="number"
+                                           data-bind="value:RetailExpirationLimit"
+                                           lt-name="tbExpiration"
+                                           event-bind="change:onNamedPropChanged(VM, 'RetailExpirationLimit', this.value)" />
+                                </div>
+
+                                <div class="materialFlagEdit materialLevelReportingGroupContainer">
+                                    <div class="stackLeft">
+                                        <label>Skupina v přehledu zásob</label>
+                                    </div>
+                                    <input type="text"
+                                           data-bind="value:MaterialLevelReportingGroup"
+                                           lt-name="tbMaterialLevelReportingGroup"
+                                           event-bind="change:onNamedPropChanged(VM, 'MaterialLevelReportingGroup', this.value)" />
+                                </div>
+
+                                <!-- abadnoned -->
+                                <div class="materialFlagEdit abandonedBatchesSetupContainer" style="margin-top:6px">
+                                    <div class="stackLeft">
+                                        <input type="checkbox" lt-name="cbDetectAbandoned" data-bind="checked:detectAbandoned" event-bind="change:onAbandonedPolicyChanged(VM, $cbDetectAbandoned.checked, $tbDaysBeforeWarnForUnused.value, $rbTriggerManufactured.checked, $rbTriggerUsed.checked, $rbAbdActionReport.checked, $tbAbdReportGroup.value, $rbAbdActionAutofinalize.checked)" />
+                                        <label>Detekovat opuštěné šarže</label>
+                                    </div>
+                                    <div class="abadnonedPolicyContainer" data-bind="class!.hidden:detectAbandoned">
+                                        <div class="stackLeft abandonedPolicyContainer">
+                                            <i>Po </i><input type="number" step="1" min="1" data-bind="value:DaysBeforeWarnForUnused" lt-name="tbDaysBeforeWarnForUnused" event-bind="change:onAbandonedPolicyChanged(VM, $cbDetectAbandoned.checked, $tbDaysBeforeWarnForUnused.value, $rbTriggerManufactured.checked, $rbTriggerUsed.checked, $rbAbdActionReport.checked, $tbAbdReportGroup.value, $rbAbdActionAutofinalize.checked)" />
+                                            <i> dnech od </i>
+                                            <div class="abandonTriggerTypeContainer">
+                                                <div class="stackLeft radioWithLabelContainer">
+                                                    <input type="radio" lt-name="rbTriggerManufactured" data-bind="name:rbGroupTrigger;checked:abandonTriggerIsManufacturing" event-bind="change:onAbandonedPolicyChanged(VM, $cbDetectAbandoned.checked, $tbDaysBeforeWarnForUnused.value, $rbTriggerManufactured.checked, $rbTriggerUsed.checked, $rbAbdActionReport.checked, $tbAbdReportGroup.value, $rbAbdActionAutofinalize.checked)" /><label>výroby</label>
+                                                </div>
+                                                <div class="stackLeft radioWithLabelContainer">
+                                                    <input type="radio" lt-name="rbTriggerUsed" data-bind="name:rbGroupTrigger;checked:abandonTriggerIsUsage" event-bind="change:onAbandonedPolicyChanged(VM, $cbDetectAbandoned.checked, $tbDaysBeforeWarnForUnused.value, $rbTriggerManufactured.checked, $rbTriggerUsed.checked, $rbAbdActionReport.checked, $tbAbdReportGroup.value, $rbAbdActionAutofinalize.checked)" /><label>posledního použití</label>
+                                                </div>
+                                            </div>
+                                            <div class="abandonActionTypeContainer">
+                                                <div class="radioWithLabelContainer">
+                                                    <input type="radio" lt-name="rbAbdActionReport" data-bind="name:rbGroupAction;checked:abdActionIsReport" event-bind="change:onAbandonedPolicyChanged(VM, $cbDetectAbandoned.checked, $tbDaysBeforeWarnForUnused.value, $rbTriggerManufactured.checked, $rbTriggerUsed.checked, $rbAbdActionReport.checked, $tbAbdReportGroup.value, $rbAbdActionAutofinalize.checked)" /><label>upozornit</label>
+                                                    <div class="abdReportingGroup" data-bind="class!.hidden:abdActionIsReport">
+                                                        <label>Skupina upozornění</label>
+                                                        <div class="stackLeft prefixedTextbox">
+                                                            <span>Opuštěné&nbsp;</span>
+                                                            <input type="text" lt-name="tbAbdReportGroup" data-bind="value:UnusedWarnMaterialType" event-bind="change:onAbandonedPolicyChanged(VM, $cbDetectAbandoned.checked, $tbDaysBeforeWarnForUnused.value, $rbTriggerManufactured.checked, $rbTriggerUsed.checked, $rbAbdActionReport.checked, $tbAbdReportGroup.value, $rbAbdActionAutofinalize.checked)" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="stackLeft radioWithLabelContainer">
+                                                    <input type="radio" lt-name="rbAbdActionAutofinalize" data-bind="name:rbGroupAction;checked:abdActionIsAutofinalize" event-bind="change:onAbandonedPolicyChanged(VM, $cbDetectAbandoned.checked, $tbDaysBeforeWarnForUnused.value, $rbTriggerManufactured.checked, $rbTriggerUsed.checked, $rbAbdActionReport.checked, $tbAbdReportGroup.value, $rbAbdActionAutofinalize.checked)" /><label>přesunout do odpadu</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="stackLeft nuNewerBatchCont">
+                                            <input type="checkbox" lt-name="cbNewerBatch" data-bind="checked:NotAbandonedUntilNewerBatchUsed" event-bind="change:onNamedPropChanged(VM, 'NotAbandonedUntilNewerBatchUsed', this.checked)" />
+                                            <label>Jen pokud byla použita novější šarže</label>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+
+                        </div>
+
+                        <div class="restricted-MaterialEdits">
+                            <div class="itemEditFooter">
+                                <div class="materialCommandIcons">
+                                    <i class="far fa-trash-alt faButton " event-bind="click:deleteMaterial(VM)"></i>
+                                    <div class="materialHideControl">
+                                        <i class="far fa-eye-slash faButton" data-bind="class.hidden:IsHidden" event-bind="click:hideMaterial(VM)"></i>
+                                        <i class="far fa-eye faButton" data-bind="class!.hidden:IsHidden" event-bind="click:unhideMaterial(VM)"></i>
+                                    </div>
+                                </div>
+                                <div class="materialEditButtons">
+                                    <button event-bind="click:save(VM)"><i class="fas fa-check"></i></button>
+                                    <button event-bind="click:cancelEdit"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    lt.element("materialsEditorPanel").withModel("app.virtualProductsEditor.vm").attach(function (materialsList, materialItemTemplate, tbMatsQuery) {
+        
+        var materialItemController = function (materialEditPlaceholder, tbNominalAmount, lblNominalLeft, lblNominalRight) {
+            app.ui.MaterialList.renderTo(materialEditPlaceholder);
+
+            this.bind(function(currentMaterialInventory) {
+                
+                    if (currentMaterialInventory && currentMaterialInventory.AllowedUnit) {
+                        tbNominalAmount.setAttribute("readonly", "readonly");
+                    } else {
+                        tbNominalAmount.removeAttribute("readonly");
+                    }
+
+                    materialEditPlaceholder.style.display = 'none';
+                    lblNominalLeft.innerHTML = "Manipulační&nbsp;množství:";
+                    lblNominalRight.innerHTML = "";
+                })
+                .currentMaterialInventoryRelativeToGlobal("app.virtualProductsEditor.vm")
+                .currentMaterialInventoryCanBeNull();
+        };
+
+        var materialsQuery = "";
+        var currentMaterials = [];
+        var filterTimeout = null;
+
+        var normalizeSearchText = function(inp) {
+            if (!inp) {
+                return "";
+            }
+
+            return inp.toLowerCase()
+                .replace(/á/g, "a")
+                .replace(/[čć]/g, "c")
+                .replace(/ď/g, "d")
+                .replace(/[ěéèêë]/g, "e")
+                .replace(/[íìîï]/g, "i")
+                .replace(/ň/g, "n")
+                .replace(/[óòôö]/g, "o")
+                .replace(/ř/g, "r")
+                .replace(/š/g, "s")
+                .replace(/ť/g, "t")
+                .replace(/[ůúùûü]/g, "u")
+                .replace(/[ýÿ]/g, "y")
+                .replace(/ž/g, "z")
+                .replace(/[^a-z0-9]/g, "");
+        };
+
+        var applyFilter = function() {
+            var normalizedQuery = normalizeSearchText((materialsQuery || "").trim());
+            for (var i = 0; i < currentMaterials.length; i++) {
+                var vm = currentMaterials[i];
+                vm.filteredOut = !!normalizedQuery && ((vm.searchTag || "").indexOf(normalizedQuery) === -1);
+            }
+
+            lt.notify(this);
+        };
+
+        this.bind(function (selectedMaterials) {
+            currentMaterials = selectedMaterials || [];
+            lt.generate(materialsList,
+                materialItemTemplate,
+                currentMaterials,
+                function (m) { return m.Id || ("new_" + (m.rbGroupAction || "")); },
+                materialItemController);
+            applyFilter();
+        });
+
+        this.search = function (query) {
+            materialsQuery = query || "";
+            applyFilter();
+        };
+
+        this.onFilterQueryChanged = function(query) {
+            materialsQuery = query || "";
+            if (!!filterTimeout) {
+                clearTimeout(filterTimeout);
+            }
+
+            filterTimeout = setTimeout(function() {
+                filterTimeout = null;
+                applyFilter();
+            }, 150);
+        };
+
+        this.onFilterFocus = function(input) {
+            setTimeout(function() { input.select(); }, 0);
+        };
+
+        this.editMaterial = function (id) {
+            app.virtualProductsEditor.vm.setMaterialEdit(id);
+        };
+
+        this.stopEvent = function(e) {
+            if (!!e && !!e.stopPropagation) {
+                e.stopPropagation();
+            }
+        };
+
+        this.createNewMaterial = function () {
+            app.virtualProductsEditor.vm.setMaterialEdit(-1);
+        };
+
+        this.cancelEdit = function () {
+            app.virtualProductsEditor.vm.cancelMaterialEdit();
+        };
+
+        this.save = function (model) {
+            console.log(model);
+            app.virtualProductsEditor.vm.saveMaterial(model);
+        };
+
+        this.updateModelName = function (newName, model) {
+            model.Name = newName;
+            app.virtualProductsEditor.vm.updateMaterialSearchTag(model);
+            applyFilter();
+            lt.notify(this);
+        };
+
+        this.onNominalAmountTextChanged = function(model, newNomAm) {
+            model.nominalAmountText = newNomAm;
+            lt.notify(this);
+        };
+
+        this.onFlagChanged = function(model, autoBatches, invoices, price, supplier, prodPrice, autofinalize, canBeDigital) {
+            model.AutomaticBatches = autoBatches;
+            model.RequiresInvoice = invoices;
+            model.RequiresPrice = price;
+            model.RequiresSupplierReference = supplier;
+            model.RequiresProductionPrice = prodPrice;
+            model.Autofinalize = autofinalize;
+            model.CanBeDigital = canBeDigital;
+            lt.notify(this);
+        };
+
+        this.onNamedPropChanged = function (model, propName, value) {
+            model[propName] = value;
+            lt.notify(this);
+        };
+        
+        this.deleteMaterial = function(model) {
+            var cfm = confirm("Opravdu vymazat '" + model.Name + "'?");
+            if (!cfm) {
+                return;
+            }
+
+            app.virtualProductsEditor.vm.deleteMaterial(model.Id);
+        };
+        
+        this.onThresholdChanged = function(model, hasThreshold, thresholdText) {
+
+            model.HasThreshold = hasThreshold;
+            model.ThresholdText = thresholdText;
+            
+            lt.notify();
+        };
+
+        this.onThresholdTextChanged = function(model, thresholdText) {
+            model.ThresholdText = thresholdText;
+            model.HasThreshold = !!(thresholdText && thresholdText.toString().trim());
+            lt.notify(this);
+            app.virtualProductsEditor.vm.saveMaterial(model);
+        };
+
+        this.onReportingGroupChanged = function(model, groupName) {
+            model.MaterialLevelReportingGroup = groupName;
+            app.virtualProductsEditor.vm.updateMaterialSearchTag(model);
+            applyFilter();
+            lt.notify(this);
+            app.virtualProductsEditor.vm.saveMaterial(model);
+        };
+
+        this.onAbandonedPolicyChanged = function (
+            model,
+            detectAbandoned,
+            daysBeforeWarnForUnused,
+            abandonTriggerIsManufacturing,
+            abandonTriggerIsUsage,
+            abdActionIsReport,
+            unusedWarnMaterialType,
+            abdActionIsAutofinalize,
+             ) {
+
+            var days = parseInt(daysBeforeWarnForUnused);
+            if (isNaN(days))
+                days = null;
+
+            model.detectAbandoned = !!detectAbandoned;
+            model.DaysBeforeWarnForUnused = days;
+            model.abandonTriggerIsManufacturing = !!abandonTriggerIsManufacturing;
+            model.abandonTriggerIsUsage = !!abandonTriggerIsUsage;
+            model.abdActionIsReport = !!abdActionIsReport;
+            model.abdActionIsAutofinalize = !!abdActionIsAutofinalize;
+            model.UnusedWarnMaterialType = unusedWarnMaterialType;
+
+            lt.notify();
+        };
+
+        this.hideMaterial = function (model, e) {
+            this.stopEvent(e);
+            app.virtualProductsEditor.vm.hideMaterial(model.Id);
+        };
+        this.unhideMaterial = function (model, e) {
+            this.stopEvent(e);
+            app.virtualProductsEditor.vm.unhideMaterial(model.Id);
+        };
+    });
+</script>

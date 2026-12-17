@@ -1,0 +1,60 @@
+﻿<script src="/Script/Apps/Production/ProductionServiceVM.js"></script>
+<script src="/Script/Apps/Production/RecipesEditorVM.js"></script>
+<div class="stackLeft" id="prodUiRoot" style="align-items: flex-start; flex-wrap: nowrap; height: 100%;">
+    <div id="recipesColumn">
+        <div id="expandRecipesList" event-bind="click:expandRecipes">
+            <i class="far fa-caret-square-right"></i>
+        </div>
+        <div fill-by="/UI/Controls/Inventory/WarehouseControls/WhActions/Production/RecipesFilterUI.html"></div>
+        <div fill-by="/UI/Controls/Inventory/WarehouseControls/WhActions/Production/RecipesList.html"></div>
+    </div>
+
+    <div id="prodBatchesUi">
+        <div id="batchCreator" fill-by="/UI/Controls/Inventory/WarehouseControls/WhActions/Production/BatchCreationUI.html"></div>
+        <div id="batchesListing" fill-by="/UI/Controls/Inventory/WarehouseControls/WhActions/Production/ProductionBatchesList.html"></div>
+        <div id="recipeEditor" fill-by="/UI/Controls/Inventory/WarehouseControls/WhActions/RecipeEditor.html"></div>
+    </div>
+</div>
+
+<script>
+    lt.element("prodUiRoot").attach(function(batchCreator, batchesListing, recipeEditor) {
+
+        var self = this;
+
+        this.bind(function(producingRecipe, openRecipe) {
+
+            var showReport = true;
+
+            if (producingRecipe) {
+                batchCreator.style.display = 'block';
+                showReport = false;
+            } else {
+                batchCreator.style.display = 'none';
+            }
+
+            if (openRecipe) {
+                recipeEditor.style.display = 'block';
+                showReport = false;
+            } else {
+                recipeEditor.style.display = 'none';
+            }
+
+            if (showReport) {
+                this.classList.remove("recipelistminimized");
+                batchesListing.style.display = 'block';
+            } else {
+                this.classList.add("recipelistminimized");
+                batchesListing.style.display = 'none';
+            }
+        })
+        .producingRecipeCanBeNull()
+        .openRecipeCanBeNull()
+        .producingRecipeRelativeToGlobal("app.productionService.vm")
+        .openRecipeRelativeToGlobal("app.recipesEditor.vm");
+
+        this.expandRecipes = function() {
+            self.classList.remove("recipelistminimized");
+        };
+    });
+</script>
+

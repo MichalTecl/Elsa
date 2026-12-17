@@ -1,0 +1,307 @@
+﻿<div id="batchesEdit">
+
+    <div class="whBatchToolbar">
+        <button type="button" class="whBatchToolbarBut" title="Ruční naskladnění" event-bind="click:createNewBatch"><i class="fas fa-plus"></i></button>
+        <button type="button" class="whBatchToolbarBut" title="Naskladnění ze souboru" event-bind="click:openUploadDialog"><i class="far fa-file-excel"></i></button>
+    </div>
+
+    <!-- Rucni naskladneni -->
+    <div class="whBatchDialogOverlay" data-bind="class.open:batchEditDialogOpen">
+        <div class="whBatchDialog">
+            <div class="whBatchDialogHead">
+                <h3>Ruční naskladnění</h3>
+                <button type="button" class="whBatchDialogClose" title="Zavřít" event-bind="click:cancelBatchEdit"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div id="batchesList">
+
+                <div id="batchTemplate">
+                    <div class="batchEditPanel form" data-bind="class!.hidden:editMode">
+                        <div class="batchEditUi">
+
+                            <!-- Material -->
+                            <div class="formRow">
+                                <label>Materiál</label>
+                                <div class="inputGroup">
+                                    <div class="autocomplete" lt-name="materialAutocompleteContainer">
+                                        <input lt-name="material" required="required" data-bind="value:MaterialName" event-bind="change:onMaterialChanged(this, $unit, $batchNr, $amount, $priceCell, $invoiceCell, $supplierCell)" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Batch Nr -->
+                            <div class="formRow">
+                                <label>Číslo šarže</label>
+                                <div class="inputGroup">
+                                    <input lt-name="batchNr" class="tbBatchNr" required="required" data-bind="value:BatchNumber"/>
+                                </div>
+                            </div>
+
+                            <div class="amountContainer formRow">
+                                <label>Množství</label>
+
+                                <div class="stackLeft">
+                                    <input lt-name="amount" class="hasUnit" type="number" required="required" data-bind="value:Volume" />
+                                    <div class="autocomplete" lt-name="materialUnitAutocompleteContainer">
+                                        <input lt-name="unit" required="required" class="unitInput" data-bind="value:UnitName" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Date -->
+                            <div class="formRow" data-bind="class.hidden:hideDate">
+                                <label>Datum</label>
+                                <div class="inputGroup">
+                                    <input lt-name="dt" data-bind="value:DisplayDt"/>
+                                </div>
+                            </div>
+
+                            <!-- Invoice -->
+                            <div class="formRow" lt-name="invoiceCell">
+                                <label>Číslo faktury</label>
+                                <div class="inputGroup">
+                                    <input lt-name="invoiceNr" data-bind="value:InvoiceNumber" event-bind="change:setVarSymbol($invoiceNr, $varSymbol)" />
+                                </div>
+
+                                <div class="formRow" lt-name="invoiceCell">
+                                    <label>Var. symbol</label>
+                                    <div class="inputGroup">
+                                        <input lt-name="varSymbol" data-bind="value:InvoiceVarSymbol" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Supplier -->
+                            <div class="formRow" lt-name="supplierCell">
+                                <label>Dodavatel</label>
+                                <div lt-name="inpSupplier" replace-by="/UI/Controls/Common/Elements/SupplierAutosuggest.html" data-bind="value:SupplierName" event-bind="change:updateCurrencyBySupplier($inpSupplier, $currencyDd)"></div>
+                            </div>
+
+                            <!-- Price -->
+                            <div class="formRow" lt-name="priceCell">
+                                <label>Cena</label>
+                                <div class="inputGroup stackLeft">
+                                    <input lt-name="price" type="number" required="required" data-bind="value:Price"/>
+                                    <div class="stackLeft">
+                                        <input lt-name="currencyDd" replace-by="/UI/Controls/Common/Elements/CurrencyDropDown.html" />
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="batchesEditButtons formActions">
+                            <button class="butCancel" event-bind="click:cancelBatchEdit"></button>
+                            <button class="butSubmit" event-bind="click:saveEdit(VM, $batchNr.value, $material.value, $amount.value, $unit.value, $dt.value, $price.value, $invoiceNr.value, $inpSupplier.value, $currencyDd.value, $varSymbol.value)"></button>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Upload souboru -->
+    <div lt-name="uploadDialog" class="whBatchDialogOverlay" event-bind="click:onUploadOverlayClick(this, event)">
+        <div class="whBatchDialog whBatchUploadDialog">
+            <div class="whBatchDialogHead">
+                <h3>Naskladnění ze souboru</h3>
+                <button type="button" class="whBatchDialogClose" title="Zavřít" event-bind="click:closeUploadDialog"><i class="fas fa-times"></i></button>
+            </div>
+
+            <a class="whBatchTemplateLink" href="/Invoicefiles/gettemplate"><i class="fas fa-download"></i> Stáhnout šablonu</a>
+
+            <form id="xlsPanel" event-bind="submit:onInvoiceFilePasted($fuXlsInvoice)" onsubmit="return false">
+                <div class="formRow">
+                    <label>Soubor</label>
+                    <input type="file" lt-name="fuXlsInvoice" />
+                </div>
+                <div class="formActions">
+                    <button type="button" class="butCancel" title="Zrušit" event-bind="click:closeUploadDialog"></button>
+                    <button type="submit" class="butSubmit" title="Nahrát"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div lt-name="batchList">
+        
+    </div>
+    
+</div>
+
+
+<script>
+    lt.element("batchesEdit").withModel("app.warehouseActions.vm").attach(function(batchesList, batchTemplate, batchList, xlsPanel, uploadDialog) {
+        
+        var batchItemController = function (materialAutocompleteContainer, materialUnitAutocompleteContainer, material) {
+            
+            var setupAutosuggest = function() {
+                app.ui.autosuggest(materialAutocompleteContainer, app.warehouseActions.vm.searchMaterialNames);
+                app.ui.autosuggest(materialUnitAutocompleteContainer,
+                    app.warehouseActions.vm.searchMaterialUnits,
+                    function() {
+                        return material.value;
+                    });
+            };
+
+            setTimeout(setupAutosuggest, 0);
+
+            this.bind(function(editMode) {
+                if (editMode) {
+                    setTimeout(function() { material.focus(); }, 50);
+                }
+            });
+        };
+
+
+        this.bind(function(bottomMaterialBatches) {
+
+            lt.generate(batchesList, batchTemplate, bottomMaterialBatches, function(b) { return b.Id; }, batchItemController);
+
+        });
+
+        this.cancelBatchEdit = function() {
+            app.warehouseActions.vm.setBottomMaterialBatchEditMode(null);
+        };
+
+        this.createNewBatch = function() {
+            app.warehouseActions.vm.createBottomMaterialBatch();
+        };
+
+        var isEmpty = function(s) {
+            return (!s || s.length < 1);
+        };
+
+        this.saveEdit = function(model, batchNr, material, amount, unit, dt, price, invoiceNr, supplierName, currencySymbol, varSymbol) {
+            batchNr = batchNr || "";
+
+            if (isEmpty(material)) {
+                throw new Error("Název materiálu nesmí být prázdný");
+            }
+
+            if (isEmpty(amount)) {
+                throw new Error("Množství nesmí být prázdné");
+            }
+
+            if (isEmpty(unit)) {
+                throw new Error("Měrná jednotka musí být vyplněna");
+            }
+
+            model.BatchNumber = batchNr;
+            model.MaterialName = material;
+            model.Volume = parseFloat(amount);
+            model.UnitName = unit;
+            model.DisplayDt = dt;
+            model.Price = parseFloat(price);
+            model.InvoiceNumber = invoiceNr;
+            model.SupplierName = supplierName;
+            model.CurrencySymbol = currencySymbol;
+            model.VariableSymbol = varSymbol;
+
+            app.warehouseActions.vm.saveBottomMaterialBatch(model, refreshBatchList);
+        };
+
+        this.onMaterialChanged = function(tbMaterial, tbUnit, tbBatchNr, tbAmount, priceInputBlock, invoiceInputBlock, supplierInputBlock) {
+            app.materialHelper.autofill(tbMaterial, tbUnit, tbBatchNr, function(info) {
+                if ((tbBatchNr.value || "").length === 0) {
+                    setTimeout(function () { tbBatchNr.focus(); });
+                } else {
+                    setTimeout(function () { tbAmount.focus(); });
+                }
+
+                priceInputBlock.style.display = 'block';
+                invoiceInputBlock.style.display = 'block';
+                supplierInputBlock.style.display = 'block';
+
+                if (info) {
+                    
+                    if (!info.RequiresPrice) {
+                        priceInputBlock.style.display = 'none';
+                    }
+
+                    if (!info.RequiresInvoice) {
+                        invoiceInputBlock.style.display = 'none';
+                    }
+
+                    if (!info.RequiresSupplierReference) {
+                        supplierInputBlock.style.display = 'none';
+                    }
+                }
+            });
+        };
+
+        this.loadOlderBatches = function() {
+            app.warehouseActions.vm.loadBottomMaterialBatches();
+        };
+
+        this.deleteBatch = function(model) {
+            if (!model.Id) {
+                app.warehouseActions.vm.setBottomMaterialBatchEditMode(null);
+                return;
+            }
+
+            app.warehouseActions.vm.deleteBatch(model.Id);
+        };
+
+        lt.fillBy(batchList, "/UI/Controls/Inventory/BatchesOverview/BatchList.html", function(blst) {
+            blst.children[0].setQuery({ "PurchasedOnly": true });
+        });
+
+        this.updateCurrencyBySupplier = function(inpSupplier, currencyDd) {
+            var currency = app.commonVms.SupplierAutosuggestVm.vm.getSupplierCurrency(inpSupplier.value);
+            if (currency) {
+                currencyDd.value = currency;
+            }
+        };
+
+        this.setVarSymbol = function(tbInvoice, tbVarSymbol) {
+            if ((tbVarSymbol.value || "").trim().length < 1) {
+                tbVarSymbol.value = tbInvoice.value;
+            }
+        };
+
+        var refreshBatchList = function() {
+            var list = batchList.children[0];
+            if (list && list.refreshBatchView) {
+                list.refreshBatchView();
+            }
+        };
+
+        var closeUploadDialog = function() {
+            uploadDialog.classList.remove("open");
+            xlsPanel.reset();
+        };
+
+        this.openUploadDialog = function() {
+            xlsPanel.reset();
+            uploadDialog.classList.add("open");
+        };
+
+        this.closeUploadDialog = closeUploadDialog;
+
+        this.onUploadOverlayClick = function(overlay, event) {
+            if (event.target === overlay) {
+                closeUploadDialog();
+            }
+        };
+
+        this.onInvoiceFilePasted = function(fileUpload) {
+
+            var file = fileUpload.files[0];
+
+            if (!file) {
+                throw new Error("Vyberte soubor k nahrání");
+            }
+
+            app.warehouseActions.vm.importXlsInvoice(file, function() {
+                closeUploadDialog();
+                refreshBatchList();
+            });
+
+            return false;
+        };
+    });
+</script>
+<link href="/UI/Controls/Inventory/WarehouseControls/WhActions/BottomMaterialBatchesStyle.css" rel="stylesheet" />

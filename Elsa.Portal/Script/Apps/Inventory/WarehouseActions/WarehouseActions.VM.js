@@ -12,6 +12,7 @@ app.warehouseActions.ViewModel = app.warehouseActions.ViewModel || function() {
 
     self.canLoadOlderBottomMaterialBatches = false;
     self.bottomMaterialBatches = [];
+    self.batchEditDialogOpen = false;
     var oldestBottomMaterialBatchTime = null;
 
     var receiveBottomMaterialBatch = function(entity) {
@@ -45,6 +46,8 @@ app.warehouseActions.ViewModel = app.warehouseActions.ViewModel || function() {
 
     self.setBottomMaterialBatchEditMode = function (batchId) {
         
+        var anyInEditMode = false;
+
         for (var i = self.bottomMaterialBatches.length - 1; i >= 0; i--) {
             
             if (self.bottomMaterialBatches[i].Id < 1) {
@@ -54,7 +57,10 @@ app.warehouseActions.ViewModel = app.warehouseActions.ViewModel || function() {
 
             var e = self.bottomMaterialBatches[i];
             e.editMode = e.Id === batchId;
+            anyInEditMode = anyInEditMode || e.editMode;
         }
+
+        self.batchEditDialogOpen = anyInEditMode;
 
         lt.notify();
     };
@@ -107,6 +113,7 @@ app.warehouseActions.ViewModel = app.warehouseActions.ViewModel || function() {
         sortBottomMaterialBatches();
         var newBatch = { "DisplayDt": "AUTO", "SortDt": 999999999999999999, "editMode": true, "hideDate": true, Id:0 };
         self.bottomMaterialBatches.unshift(newBatch);
+        self.batchEditDialogOpen = true;
 
         
 

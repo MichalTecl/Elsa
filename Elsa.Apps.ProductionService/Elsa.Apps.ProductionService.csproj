@@ -122,6 +122,18 @@
     <Content Include="UI\Controls\Production\BulkProduction\BulkProduction.VM.js" />
     <Content Include="UI\Controls\Production\BulkProduction\BulkProduction.css" />
     <Content Include="UI\Controls\Production\BulkProduction\BulkProduction.html" />
+    <Content Include="Script\Apps\Production\ProductionServiceVM.js" />
+    <Content Include="Script\Apps\Production\RecipesEditorVM.js" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\RecipeEditor.html" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\RecipeEditor.css" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\Production\BatchCreationUI.css" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\Production\BatchCreationUI.html" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\Production\BatchInput.css" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\Production\ProductionBatchesList.html" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\Production\ProductionBatchesUI.html" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\Production\RecipeList.css" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\Production\RecipesFilterUI.html" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\Production\RecipesList.html" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <ItemGroup>

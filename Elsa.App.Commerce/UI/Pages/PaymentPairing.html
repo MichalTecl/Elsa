@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script>
+        var can = {%this_user_stuff%};
+        var __release = "%releasetag%";
+    </script>
+    <title>ELSA</title>
+    <meta charset="utf-8" />
+    <script src="/Bundles/Bundle.ashx?bundle=Lanta"></script>
+    <script src="/Script/Apps/User/UserVM.js"></script>
+    <link href="/Style/Appearance.css" rel="stylesheet" />
+    <link href="/Style/Layout.css" rel="stylesheet" />
+    <link rel="stylesheet"
+          href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"
+          crossorigin="anonymous" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+    <div replace-by="/UI/Widgets/User/UserWidget.html"></div>
+    
+    
+    <div class="panel w4">
+        <div class="panelHead">
+            <div class="panelTitle">Párování plateb</div>
+        </div>    
+        <div class="panelContent" id="pairingUi">
+            
+            <table id="suggested" class="paymentPairs" style="background-color: #eeeeee">
+                
+                <tbody lt-name="suggestedPairTemplate" class="paymentPair">
+                    <tr class="divTableRow">
+                        <td class="divTableCell" data-bind="text:Order.OrderDate"></td>
+                        <td class="divTableCell" data-bind="text:Order.Source"></td>
+                        <td class="divTableCell" data-bind="class.warnCell:symbolNotMatch">
+                            <a data-bind="text:Order.VariableSymbol; href:orderLink"></a>
+                        </td>
+                        <td class="divTableCell" data-bind="customerName:Order.CustomerName; customerEmail:Order.CustomerEmail" fill-by="/UI/Controls/Common/CustomerView/Customer.html">
+                        </td>
+                        <td class="divTableCell" data-bind="text:Order.Price; class.warnCell:priceNotMatch"></td>
+                        <td class="divTableCell"></td>
+                    </tr>
+                    <tr class="divTableRow" data-bind="class.warnCell:noPayment">
+                        <td class="divTableCell" data-bind="text:Payment.PaymentDate">-</td>
+                        <td class="divTableCell" data-bind="text:Payment.SourceName">-</td>
+                        <td class="divTableCell" data-bind="text:Payment.VariableSymbol; class.warnCell:symbolNotMatch">-</td>
+                        <td class="divTableCell" data-bind="text:Payment.Sender">-</td>
+                        <td class="divTableCell" data-bind="text:Payment.Amount; class.warnCell:priceNotMatch">-</td>
+                        <td class="divTableCell" data-bind="text:Payment.Message">-</td>
+                    </tr>
+                    <tr class="divTableRow" style="text-align: right">
+                        <td colspan="99" class="paymentPairActions">
+                            <span class="hidden paymentReminderInfo" data-bind="text:PaymentReminderInfo; class!.hidden:hasPaymentReminder"></span>
+                            <button class="hidden restricted-AllowManualPaymentPairing" data-bind="class!.hidden:noPayment" event-bind="click:sendPaymentReminder(Order.OrderId, Order.CustomerEmail)">Odeslat upomínku</button>
+                            <button class="restricted-AllowManualPaymentPairing" data-bind="disabled:noPayment" event-bind="click:setPair(Order.OrderId)">Přijmout</button>
+                        </td>
+                    </tr>
+                </tbody>      
+
+            </table>
+
+        </div>
+    </div>
+    
+    <script>
+
+        lt.element("pairingUi").withModel("app.paymentPairing.vm").attach(function(suggested, suggestedPairTemplate) {
+
+            this.bind(function(suggestedPairs) {
+                if (!!suggestedPairs) {
+                    for (var i = 0; i < suggestedPairs.length; i++) {
+                        suggestedPairs[i].orderLink = "/UI/OrdersInfo/OrdersInfo.html?OrderNumber=" + encodeURIComponent(suggestedPairs[i].Order.VariableSymbol);
+                    }
+                }
+
+                lt.generate(suggested,
+                    suggestedPairTemplate,
+                    suggestedPairs,
+                    function(pair) {
+                        return pair.Order.OrderId;
+                    });
+            });
+
+            this.setPair = function(orderId) {
+
+                var suggestions = app.paymentPairing.vm.suggestedPairs;
+                
+                for (var i = 0; i < suggestions.length; i++) {
+                    var pair = suggestions[i];
+                    if (pair.Order.OrderId === orderId) {
+                        app.paymentPairing.vm.setOrderPaid(pair.Order.OrderId, pair.Payment.PaymentId);
+                        return;
+                    }
+                }
+
+            };
+
+            this.sendPaymentReminder = function(orderId, customerEmail) {
+                if (!confirm("Opravdu odeslat upomínku platby na " + customerEmail + "?")) {
+                    return;
+                }
+
+                app.paymentPairing.vm.sendPaymentReminder(orderId);
+            };
+        });
+            
+    </script>
+    
+<script src="/Script/Apps/Orders/PaymentPairing.VM.js"></script>
+    
+<style>
+   table.paymentPairs {
+      width: 100%;
+      text-align: left;
+      border-collapse: collapse;
+    }
+    table.paymentPairs td, table.paymentPairs th {
+      border: 1px solid #DADADA;
+      padding: 3px 2px;
+    }
+    
+    .divTableCell {
+        background-color: #ffffff;
+    }
+
+    .warnCell {
+        color: #9F6000;
+        background-color: #FEEFB3;
+    }
+
+    .paymentPairActions {
+        border: none !important;
+        padding-top: 5px !important;
+        padding-bottom: 20px !important;
+    }
+
+    .paymentPairActions button {
+        margin-left: 5px;
+    }
+
+    .paymentReminderInfo {
+        color: #666666;
+        margin-right: 8px;
+    }
+</style>
+    
+    <div replace-by="/UI/Controls/Common/BusyOverlay.html"></div>
+</body>
+</html>

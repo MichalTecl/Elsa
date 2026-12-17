@@ -317,6 +317,7 @@
     <Content Include="UI\DistributorsApp\Tabs\DistributorOrders.html" />
     <Content Include="UI\Inspector\ActionControls\CRM\OpenCustomerCard.html" />
     <Content Include="UI\Inspector\ActionControls\CRM\SnoozeDistributor.html" />
+    <Content Include="SQL\20250205_002_LoadAllDistributors.sql" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

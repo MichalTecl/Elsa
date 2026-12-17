@@ -122,8 +122,17 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+    <None Include="sencha.json" />
   </ItemGroup>
   <ItemGroup />
+  <ItemGroup>
+    <Content Include="Script\Apps\Accounting\FixedCosts.vm.js" />
+    <Content Include="UI\Controls\Accounting\FixedCostValuesEditor.html" />
+    <Content Include="UI\Controls\Accounting\FixedCostIssueActionButton.html" />
+    <Content Include="UI\Controls\Common\Elements\CurrencyDropDown.html" />
+    <Content Include="UI\Pages\SysData\SysDataPage.html" />
+    <Content Include="UI\Controls\Common\Elements\SupplierAutosuggest.html" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

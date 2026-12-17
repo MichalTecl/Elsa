@@ -1,0 +1,598 @@
+<div id="batchList_{%GENERATE%}">
+<div class="gridRow gridHead">
+    <div class="cell1"></div>
+    <div lt-name="lblCustomField1" style="display:none" class="cell5"></div>
+    <div lt-name="lblCustomField2" style="display:none" class="cell5"></div>
+    <div lt-name="lblCustomField3" style="display:none" class="cell10"></div>
+    <div class="cell5">Č. šarže</div>
+    <div class="cell20">Materiál</div>
+    <div class="cell5">Dostupné</div>
+    <div class="cell5">Celkem</div>
+    <div class="cell5">Vytvořeno</div>
+    <div class="cell5">Expirace</div>
+    <div class="cell5">Faktura</div>
+    <div class="cell1"></div>
+</div>
+<div lt-name="theList">
+
+<div class="lt-template bovRow" lt-name="batchReviewItemTemplate" data-bind="class.expanded:expanded">
+
+    <div class="bovRowData gridRow">
+        <div class="cell1">
+            <div data-bind="class!.hidden:canExpand">
+                <i data-bind="class.hidden:expanded" class="far fa-plus-square faButton" event-bind="click:toggleExpansion(VM)"></i>
+                <i data-bind="class!.hidden:expanded" class="far fa-minus-square faButton" event-bind="click:toggleExpansion(VM)"></i>
+            </div>
+        </div>
+        <div data-bind="text:CustomField1; class!.hidden:showCustomField1" class="cell5"></div>
+        <div data-bind="text:CustomField2; class!.hidden:showCustomField2" class="cell5"></div>
+        <div data-bind="text:CustomField3; class!.hidden:showCustomField3" class="cell10"></div>
+        <div data-bind="text:BatchNumber" class="bovBatchNumber cell5"></div>
+        <div data-bind="text:MaterialName" class="bovBatchMaterial cell20"></div>
+        <div data-bind="text:AvailableAmount" class="bovBatchAmount cell5"></div>
+        <div data-bind="text:BatchVolume" class="bovBatchAmount cell5"></div>
+        <div data-bind="text:CreateDt" class="bovBatchDt cell5"></div>
+        <div data-bind="text:Expiration" class="bovBatchExp cell5"></div>
+        <div data-bind="text:InvoiceNumber" class="cell5"></div>
+        
+        <div class="cell1">
+            <i class="fas fa-bars faButton" event-bind="click:openPopup($mnuBatchActions,this, VM)"></i>
+        </div>
+    </div>
+
+<div class="menu" lt-name="mnuBatchActions">
+    <ul class="menu-options">
+        <li class="menu-option restricted-MaterialBatchEdits" data-bind="class!.disabled:CanDelete;title:NoDelReason" event-bind="click:deleteBatch(VM)">
+            <div class="stackLeft">
+                <i data-bind="class!.hidden:CanDelete" class="far fa-trash-alt menuItemIcon"></i>
+                <div class="menuItemTitle">Smazat</div>
+            </div>
+        </li>
+        <li>
+            <ul data-key="Id" data-bind="itemsSource:EventSuggestions" class="restricted-StockEventsCreation">
+                <li class="lt-template menu-option" event-bind="click:invokeStockEvent(VM)">
+                    <div class="stackLeft">
+                        <i class="fas fa-cut menuItemIcon"></i>
+                        <div class="menuItemTitle" data-bind="text:Title"></div>
+                    </div>
+                </li>
+            </ul>
+        </li>
+        <li>
+            <ul data-key="OptionKey" data-bind="itemsSource:ProductionSuggestions">
+                <li class="lt-template menu-option" event-bind="click:invokeProduction(VM)">
+                    <div class="stackLeft">
+                        <i class="fas fa-sun menuItemIcon"></i>
+                        <div class="menuItemTitle" data-bind="text:Text"></div>
+                    </div>
+                </li>
+            </ul>
+        </li>
+    </ul>
+</div>
+
+<div class="bovRowDetail">
+    <div class="bovLazyPanel bovBatchComponents restricted-MaterialBatchComponentsView">
+        <div data-bind="class!.hidden:hasComponents"
+             data-queryProperty="CompositionId"
+             data-expandedFlag="componentsExpanded"
+             data-loadedFlag="componentsLoaded"
+             lt-name="butLoadComponents"
+             event-bind="click:toggleSub(VM, $componentsListPlaceholder, $butLoadComponents)">
+            <div class="bovLazPanelController">
+                <div class="subExpander">
+                    <i data-bind="class.hidden:componentsExpanded" class="far fa-plus-square faButton"></i>
+                    <i data-bind="class!.hidden:componentsExpanded" class="far fa-minus-square faButton"></i>
+                </div>
+                <span>Složení (</span><span data-bind="text:NumberOfComponents"></span><span>)</span>
+            </div>
+        </div>
+        <div class="bovSubContent" data-bind="class!.hidden:componentsExpanded">
+            <div lt-name="componentsListPlaceholder"></div>
+        </div>
+    </div>
+
+    <div class="bovLazyPanel bovBatchCompos  restricted-MaterialBatchComponentsView">
+        <div data-bind="class!.hidden:hasCompositions"
+             data-queryProperty="ComponentId"
+             data-expandedFlag="composExpanded"
+             data-loadedFlag="composLoaded"
+             lt-name="butLoadCompos"
+             event-bind="click:toggleSub(VM, $composListPlaceholder, $butLoadCompos)">
+            <div class="bovLazPanelController">
+                <div class="subExpander">
+                    <i data-bind="class.hidden:composExpanded" class="far fa-plus-square faButton"></i>
+                    <i data-bind="class!.hidden:composExpanded" class="far fa-minus-square faButton"></i>
+                </div>
+                <span>Spotřeba ve výrobě (</span><span data-bind="text:NumberOfCompositions"></span><span>)</span>
+            </div>
+        </div>
+        <div data-bind="class!.hidden:composExpanded" class="bovSubContent">
+            <div lt-name="composListPlaceholder"></div>
+        </div>
+    </div>
+
+    <div class="bovLazyPanel bovOrders">
+        <div data-bind="class!.hidden:hasOrders"
+             data-queryProperty="LoadOrdersPage"
+             data-queryPropertyValue="0"
+             data-expandedFlag="ordersExpanded"
+             data-loadedFlag="ordersLoaded"
+             lt-name="butLoadOrders"
+             event-bind="click:toggleSub(VM, null, $butLoadOrders)">
+            <div class="bovLazPanelController">
+                <div class="subExpander">
+                    <i data-bind="class.hidden:ordersExpanded" class="far fa-plus-square faButton"></i>
+                    <i data-bind="class!.hidden:ordersExpanded" class="far fa-minus-square faButton"></i>
+                </div>
+                <span>Spotřeba e-shop (</span><span data-bind="text:NumberOfOrders"></span><span>)</span>
+            </div>
+        </div>
+        <div class="bovOrders bovSubContent" data-bind="class!.hidden:ordersExpanded">
+            <div class="bovOrdersHead gridRow gridHead">
+                <div class="cell1"></div>
+                <div class="cell5">Číslo</div>
+                <div class="cell5">Množství</div>
+                <div class="cell10">Zákazník</div>
+                <div class="cell10">Datum</div>
+                <div class="cell10">Stav</div>
+                <div class="cell1"></div>
+                <div class="cell1"></div>
+            </div>
+            <div data-bind="itemsSource:Orders" data-key="OrderId">
+                <div class="lt-template">
+                    <div class="bovOrderRow gridRow">
+                        <div class="cell1">
+                            <i data-bind="class.hidden:BatchesExpanded" class="far fa-plus-square faButton" event-bind="click:toggleOrderBatches(VM, $orderBatchesPlaceHolder)"></i>
+                            <i data-bind="class!.hidden:BatchesExpanded" class="far fa-minus-square faButton" event-bind="click:toggleOrderBatches(VM)"></i>
+                        </div>
+                        <div class="cell5" data-bind="text:OrderNumber"></div>
+                        <div class="cell5" data-bind="text:Quantity"></div>
+                        <div class="cell10" data-bind="text:Customer"></div>
+                        <div class="cell10" data-bind="text:PurchaseDate"></div>
+                        <div class="cell10" data-bind="text:Status;class.highlightCell:IsAllocation"></div>
+                        <div class="cell1">
+                            <i class="fas fa-cut faButton" data-bind="class!.hidden:IsAllocation" event-bind="click:cutOrderAllocation(AllocationHandle)"></i>
+                        </div>
+                        <div class="cell1">
+                            <i class="fas fa-times-circle  faButton" data-bind="class!.hidden:IsAllocation" event-bind="click:cutAllOrderAllocations(OrderId, OrderNumber)"></i>
+                        </div>
+                    </div>
+                    <div lt-name="orderBatchesPlaceHolder" data-bind="class!.hidden:BatchesExpanded"></div>
+                </div>
+            </div>
+            <button data-bind="class!.hidden:CanLoadMoreOrders" event-bind="click:loadMoreOrders(VM)">Více</button>
+        </div>
+    </div>
+
+    <div class="bovLazyPanel bovSaleEvents">
+        <div data-bind="class!.hidden:hasSaleEvents"
+             data-queryProperty="LoadSaleEventsPage"
+             data-queryPropertyValue="0"
+             data-expandedFlag="saleEventsExpanded"
+             data-loadedFlag="saleEventsLoaded"
+             lt-name="butLoadSaleEvents"
+             event-bind="click:toggleSub(VM, null, $butLoadSaleEvents)">
+            <div class="bovLazPanelController">
+                <div class="subExpander">
+                    <i data-bind="class.hidden:saleEventsExpanded" class="far fa-plus-square faButton"></i>
+                    <i data-bind="class!.hidden:saleEventsExpanded" class="far fa-minus-square faButton"></i>
+                </div>
+                <span>Přímý prodej (</span><span data-bind="text:NumberOfSaleEvents"></span><span>)</span>
+            </div>
+        </div>
+        <div class="bovSaleEvents bovSubContent" data-bind="class!.hidden:saleEventsExpanded">
+            <div class="bovSaleEventsHead gridRow gridHead">
+                <div class="cell10">Datum</div>
+                <div class="cell20">Název</div>
+                <div class="cell5">Množství</div>
+                <div class="cell10">Stav</div>
+                <div class="cell1"></div>
+            </div>
+            <div data-bind="itemsSource:SaleEvents" data-key="SaleEventId">
+                <div class="lt-template">
+                    <div class="bovSaleEventRow gridRow">
+                        <div class="cell10" data-bind="text:Date"></div>
+                        <div class="cell20" data-bind="text:EventName"></div>
+                        <div class="cell5" data-bind="text:UsedAmount"></div>
+                        <div class="cell10" data-bind="text:StatusText"></div>
+                        <div class="cell1"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bovLazyPanel bovStockEvents">
+        <div data-key="type" data-bind="itemsSource:stockEvents">
+            <div class="lt-template">
+                <div class="stackLeft stockEventsTitle bovLazPanelController">
+                    <div class="subExpander">
+                        <i data-bind="class.hidden:expanded" class="far fa-plus-square faButton" event-bind="click:expandStockEvents(VM)"></i>
+                        <i data-bind="class!.hidden:expanded" class="far fa-minus-square faButton" event-bind="click:collapseStockEvents(VM)"></i>
+                    </div>
+                    <span><span data-bind="text:type"></span> (</span><span data-bind="text:count"></span><span>)</span>
+                </div>
+                <div class="stockEventsListContainer bovSubContent" data-bind="class!.hidden:expanded">
+                    <div class="gridRow gridHead">
+                        <div class="cell5">Množství</div>
+                        <div class="cell5">Provedl</div>
+                        <div class="cell10">Důvod</div>
+                        <div class="cell5">Datum</div>
+                        <div class="cell1"></div>
+                    </div>
+                    <div class="stockEventsList" data-key="EventId" data-bind="itemsSource:items">
+                        <div class="gridRow lt-template">
+                            <div class="cell5" data-bind="text:Amount"></div>
+                            <div class="cell5" data-bind="text:Author"></div>
+                            <div class="cell10" data-bind="text:Note"></div>
+                            <div class="cell5" data-bind="text:EventDt"></div>
+                            <div class="cell1">
+                                <i class="far fa-trash-alt faButton" event-bind="click:deleteStockEvent(EventId)"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--</div>-->
+
+<div class="bovLazyPanel bovPriceComponents restricted-MaterialBatchPriceCalculationView">
+    <div data-queryProperty="LoadPriceComponentsPage"
+         data-queryPropertyValue="0"
+         data-expandedFlag="priceComponentsExpanded"
+         data-loadedFlag="priceComponentsLoaded"
+         lt-name="butLoadPriceComponents"
+         event-bind="click:toggleSub(VM, null, $butLoadPriceComponents)">
+        <div class="bovLazPanelController">
+            <div class="subExpander">
+                <i data-bind="class.hidden:priceComponentsExpanded" class="far fa-plus-square faButton"></i>
+                <i data-bind="class!.hidden:priceComponentsExpanded" class="far fa-minus-square faButton"></i>
+            </div>
+            <span>Výpočet ceny</span>
+        </div>
+    </div>
+    <div class="bovPriceComponents bovSubContent" data-bind="class!.hidden:priceComponentsExpanded">
+        <div class="bovPriceComponentsHead gridRow gridHead">
+            <div class="cell40">Text</div>
+            <div class="cell10">Cena</div>
+        </div>
+        <div data-bind="itemsSource:PriceComponents" data-key="Text">
+            <div class="lt-template">
+                <div class="bovPriceComponentRow gridRow">
+                    <div class="cell40" data-bind="text:Text"></div>
+                    <div class="cell10" data-bind="text:Value"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    
+<div class="bovLazyPanel bovSegments">
+    <div data-queryProperty="LoadSegmentsPage"
+         data-queryPropertyValue="0"
+         data-expandedFlag="segmentsExpanded"
+         data-loadedFlag="segmentsLoaded"
+         lt-name="butLoadSegments"
+         event-bind="click:toggleSub(VM, null, $butLoadSegments)">
+        <div class="bovLazPanelController">
+            <div class="subExpander">
+                <i data-bind="class.hidden:segmentsExpanded" class="far fa-plus-square faButton"></i>
+                <i data-bind="class!.hidden:segmentsExpanded" class="far fa-minus-square faButton"></i>
+            </div>
+            <span>Segmenty (</span><span data-bind="text:NumberOfSegments"></span><span>)</span>
+        </div>
+    </div>
+    <div class="bovSegments bovSubContent" data-bind="class!.hidden:segmentsExpanded">
+        <div class="bovSegmentsHead gridRow gridHead">
+            <div class="cell5">ID</div>
+            <div class="cell10">Datum</div>
+            <div class="cell5">Množství</div>
+            <div class="cell5">Vyrobil</div>
+            <div class="cell10">Cena Výroby</div>
+            <div class="cell1"></div>
+            <div class="cell1"></div>
+        </div>
+        <div data-bind="itemsSource:Segments" data-key="SegmentId">
+            <div class="lt-template">
+                <div class="bovSegmentRow gridRow">
+                    <div class="cell5" data-bind="text:SegmentId"></div>
+                    <div class="cell10" data-bind="text:Date"></div>
+                    <div class="cell5" data-bind="text:Amount"></div>
+                    <div class="cell5" data-bind="text:Author"></div>
+                    <div class="cell10" data-bind="text:Price"></div>
+                    <div class="cell1">
+                        <i class="far fa-edit faButton restricted-MaterialBatchEdits" data-bind="class!.hidden:HasRecipe" event-bind="click:editSegment(VM)"></i>
+                    </div>
+                    <div class="cell1"><i class="far fa-trash-alt faButton restricted-MaterialBatchEdits" event-bind="click:deleteSegment(VM)"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+</div>
+</div>
+
+<button lt-name="btnMore" event-bind="click:loadMore">Načíst více</button>
+</div>
+<script src="/Script/Apps/Inventory/BatchOverview/BatchesOverviewVM.js"></script>
+<script>
+    lt.element("batchList_{%GENERATE%}").attach(function (theList, batchReviewItemTemplate, btnMore, lblCustomField1, lblCustomField2, lblCustomField3) {
+        
+        var self = this;
+
+        var getSession = function() {
+            var session = self["__session"];
+            if (!session) {
+                session = self["__session"] = { "list":[], "canLoadMore":false, "query":{} };
+            }
+
+            return session;
+        };
+
+        var updateView = function() {
+            var session = getSession();
+            lt.generate(theList, batchReviewItemTemplate, session.list, function (b) { return b.itemKey; });
+
+            if (session.canLoadMore) {
+                btnMore.style.display = 'block';
+            } else {
+                btnMore.style.display = 'none';
+            }
+
+            if (session.showCustomField1) {
+                lblCustomField1.innerHTML = session.customField1Name;
+                lblCustomField1.style.display = 'block';
+            }
+
+            if (session.showCustomField2) {
+                lblCustomField2.innerHTML = session.customField2Name;
+                lblCustomField2.style.display = 'block';
+            }
+
+            if (session.showCustomField3) {
+                lblCustomField3.innerHTML = session.customField3Name;
+                lblCustomField3.style.display = 'block';
+            }
+        };
+
+        var postponedQuery = null;
+        self.setQuery = function (query) {
+
+            query = query || postponedQuery;
+
+            if (!app || !app.batchesOverview) {
+                postponedQuery = query;
+                setTimeout(self.setQuery, 100);
+                return;
+            }
+
+            var session = getSession();
+            session.query = query;
+            session.list.splice(0, session.list.length);
+            session.canLoadMore = false;
+
+            updateView();
+
+            app.batchesOverview.vm.load(session, updateView);
+        };
+
+        self.loadMore = function () {
+            var session = getSession();
+            app.batchesOverview.vm.load(session, updateView);
+        };
+
+        var setQueryToPlaceholder = function(placeholder, query) {
+            
+            if (placeholder.setQuery) {
+                placeholder.setQuery(query);
+                return;
+            }
+
+            lt.replaceBy(placeholder, "/UI/Controls/Inventory/BatchesOverview/BatchList.html", function(ph) {
+                ph.setQuery(query);
+            });
+        };
+        
+        self.toggleSub = function(model, list, caller) {
+            var expandedFlag = caller.getAttribute("data-expandedFlag");
+            model[expandedFlag] = !model[expandedFlag];
+
+            var loadedFlag = caller.getAttribute("data-loadedFlag");
+
+            if (!!model[loadedFlag]) {
+                lt.notify(self);
+                return;
+            }
+
+            model[loadedFlag] = true;
+
+            var property = caller.getAttribute("data-queryProperty");
+
+            var qry = {};
+            var strValue = caller.getAttribute("data-queryPropertyValue");
+            if (strValue == null) {
+                qry[property] = model.BatchId;
+            } else {
+
+                qry[property] = strValue;
+
+                if (strValue === "true") {
+                    qry[property] = true;
+                }
+                var numValue = parseInt(strValue, 10);
+                if (!isNaN(numValue)) {
+                    qry[property] = numValue;
+                }
+            }
+
+            if (!!list) {
+                setQueryToPlaceholder(list, qry);
+            }
+            else {
+                qry.BatchId = model.BatchId;
+                app.batchesOverview.vm.loadSingleBatch(model, qry);
+            }
+        };
+
+        self.update = function(batchModel, caller) {
+           
+        };
+
+        self.toggleExpansion = function (model) {
+
+            if (model.expanded) {
+                model.expanded = false;
+                lt.notify(self);
+                return;
+            }
+
+            app.batchesOverview.vm.expandDetail(model);
+        };
+
+        self.toggleView = function(button, panel) {
+            if (panel.style.display === "none") {
+                panel.style.display = 'block';
+                button.setAttribute("class", "far fa-minus-square faButton");
+            } else {
+                panel.style.display = 'none';
+                button.setAttribute("class", "far fa-plus-square faButton");
+            }
+        };
+
+        self.loadMoreOrders = function (model) {
+            var qry = { "BatchId": model.BatchId, "LoadOrdersPage": model.NextOrdersPage };
+            app.batchesOverview.vm.loadSingleBatch(model, qry);
+        };
+
+        self.toggleOrderBatches = function(orderModel, batchListPlaceholder) {
+            
+            if (batchListPlaceholder == null || (!!orderModel.BatchesExpanded)) {
+                orderModel.BatchesExpanded = false;
+                lt.notify(self);
+                return;
+            }
+
+            orderModel.BatchesExpanded = true;
+            
+            if (batchListPlaceholder["__batchListLoaded"]) {
+                lt.notify(self);
+                return;
+            }
+
+            batchListPlaceholder["__batchListLoaded"] = true;
+
+            lt.fillBy(batchListPlaceholder, "/UI/Controls/Inventory/BatchesOverview/BatchList.html", function(blst) {
+                blst.children[0].setQuery({ "RelativeToOrderId": orderModel.OrderId });
+            });
+
+        };
+
+        self.refreshBatchView = function (depth) {
+            
+            var parent = self;
+            while ((parent != null) && ((parent = parent.parentElement) != null)) {
+                if (parent["refreshBatchView"]) {
+                    parent.refreshBatchView(depth - 1);
+                    return;
+                }
+            } 
+            
+            var session = getSession();
+            session.query.PageNumber = 0;
+            self.setQuery(JSON.parse(JSON.stringify(session.query)));
+        };
+
+        self.deleteBatch = function (model) {
+            if (!confirm("Smazat " + model.BatchNumber + "?")) {
+                return;
+            }
+
+            app.batchesOverview.vm.deleteBatch(model.BatchId, function () {
+                self.refreshBatchView(1);
+            });
+        };
+
+        self.deleteSegment = function(model) {
+            if (!confirm("Smazat segment " + model.SegmentId + "?")) {
+                return;
+            }
+
+            app.batchesOverview.vm.deleteSegment(model.SegmentId, function () {
+                self.refreshBatchView(1);
+            });
+        };
+        
+        self.expandStockEvents = function (model) {
+
+            if (model.items.length === 0) {
+                app.batchesOverview.vm.loadStockEvents(model);
+                return;
+            }
+
+            model.expanded = true;
+            lt.notify();
+        };
+
+        self.collapseStockEvents = function(model) {
+            model.expanded = false;
+            lt.notify();
+        };
+
+        self.deleteStockEvent = function (eventId) {
+
+            if (!confirm("Opravdu smazat?")) {
+                return;
+            }
+
+            app.batchesOverview.vm.deleteStockEvent(eventId, function() {
+                self.refreshBatchView(1);
+            });
+        };
+
+        self.invokeStockEvent = function(model) {
+            app.urlBus.set("setStockEvent", model);
+        };
+
+        self.invokeProduction = function (model) {
+            app.urlBus.set("setQuickProduction", model);
+        }
+
+        self.editSegment = function(model) {
+            app.urlBus.set("editSegment", model.SegmentId);
+        };
+
+        self.cutOrderAllocation = function(handle) {
+            app.batchesOverview.vm.cutOrderAllocation(handle, function () {
+                self.refreshBatchView(1);
+            });
+        };
+
+        self.cutAllOrderAllocations = function (orderId, orderNumber) {
+
+            if (!confirm("Opravdu uvolnit všechny šarže přiřazené k objednávce "+orderNumber+"?")) {
+                return;
+            }
+
+            app.batchesOverview.vm.cutOrderAllocation(orderId.toString(), function () {
+                self.refreshBatchView(1);
+            });
+        };
+
+        self.openPopup = function (mnuBatchActions, source, vm) {
+            console.log("opening popup");
+
+            app.batchesOverview.vm.openPopup(vm, function ()
+            {
+                document.body.showContextMenu(mnuBatchActions, source);
+            });
+        };
+
+        updateView();
+    });
+</script>
+
+<link href="/UI/Controls/Inventory/BatchesOverview/BatchList.css" rel="stylesheet" />

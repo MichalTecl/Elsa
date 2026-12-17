@@ -1,0 +1,188 @@
+﻿<div id="batchSearchPanel">
+    <div class="batchesSearchSearchPanel" event-bind="keydown:onSearchPanelKeyDown(event)">
+        <div class="srchSegment stackLeft">
+            <div class="srchSegment text">
+                <label for="tbbn">Číslo šarže</label>
+                <input id="tbbn" lt-name="tbBatchNumber" />
+            </div>
+            <div class="srchSegment text">
+                <label for="tbon">Číslo objednávky</label>
+                <input id="tbon" lt-name="tbOrderNumber" />
+            </div>
+            <div class="srchSegment text">
+                <label for="tbsgid">ID segmentu</label>
+                <input id="tbsgid" lt-name="tbSegmentId" type="number"/>
+            </div>
+            <div class="srchSegment text">
+                <label for="tbinvnr">Č. Faktury</label>
+                <input id="tbinvnr" lt-name="tbInvnr" />
+            </div>
+        </div>
+        <div class="srchSegment stackLeft">
+            <div class="srchSegment material">
+                <label for="acmat">Materiál</label>
+                <div id="acmat" class="autocomplete" lt-name="materialAutocompleteContainer">
+                    <input lt-name="tbMaterial" />
+                </div>
+            </div>
+            <div class="srchSegment date">
+                <label for="calf">Vytvořeno Od</label>
+                <input id="calf" lt-name="tbFrom" type="date" />
+            </div>
+            <div class="srchSegment date">
+                <label for="calt">Vytvořeno Do</label>
+                <input id="calt" lt-name="tbTo" type="date" />
+            </div>
+        </div>
+
+            <div class="srchSegment btstatus" style="display: none">
+                <div class="srchCheck">
+                    <label>Zamčené</label>
+                    <input lt-name="cbLocked" type="checkbox" checked="checked" />
+                </div>
+                <div class="srchCheck">
+                    <label>Odemčné</label>
+                    <input lt-name="cbUnlocked" type="checkbox" checked="checked" />
+                </div>
+                <div class="srchCheck">
+                    <label>Uzavřené</label>
+                    <input lt-name="cbClosed" type="checkbox" checked="checked" />
+                </div>
+                <div class="srchCheck">
+                    <label>Otevřené</label>
+                    <input lt-name="cbOpen" type="checkbox" checked="checked" />
+                </div>
+            </div>
+
+            <div class="srchSegment">
+                <div class="srchCheck stackLeft">
+                    <input lt-name="cbBlocking" type="checkbox" />
+                    <label>Pouze blokované v neodeslaných objednávkách</label>
+                </div>
+            </div>
+
+            <div class="srchSubmit">
+                <button event-bind="click:doSearch"><i class="fas fa-search"></i></button>
+                <button event-bind="click:clean"><i class="fas fa-eraser"></i></button>
+            </div>
+        </div>
+
+        <div lt-name="resultsPlaceholder"></div>
+    </div>
+
+<!-- {"PageNumber":0,"MaterialId":null,"InventoryTypeId":null,"OrderNumber":null,"BatchNumberQuery":null,"From":null,"To":null,"ClosedBatches":null,"LockedBatches":null -->
+<script>
+    lt.element("batchSearchPanel").attach(function (tbBatchNumber, tbOrderNumber, tbFrom, tbTo, cbLocked, cbUnlocked, cbClosed, cbOpen, cbBlocking, materialAutocompleteContainer, tbMaterial, tbSegmentId, tbInvnr, resultsPlaceholder) {
+
+        var self = this;
+
+        self.clean = function() {
+            tbBatchNumber.value = "";
+            tbOrderNumber.value = "";
+            tbFrom.value = null;
+            tbTo.value = null;
+            cbBlocking.checked = false;
+            tbMaterial.value = "";
+            tbSegmentId.value = "";
+            tbInvnr.value = "";
+        };
+
+        lt.replaceBy(resultsPlaceholder, "/UI/Controls/Inventory/BatchesOverview/BatchList.html", function(lst) {
+            self.list = lst;
+            
+            app.ui.autosuggest(materialAutocompleteContainer, app.warehouseActions.vm.searchMaterialNames);
+
+            app.urlBus.watch("findBatches",
+                function (qry) {
+                    self.clean();
+
+                    if (qry.materialName) {
+                        tbMaterial.value = qry.materialName;
+                    }
+
+                    if (qry.batchNumber) {
+                        tbBatchNumber.value = qry.batchNumber;
+                    }
+
+                    if (qry.from) {
+                        tbFrom.value = qry.from;
+                    }
+
+                    var invokeSearch = function() {
+                        if ((!self.list) || (!self.list.setQuery) || (!app) || (!app.batchesOverview) || (!app.batchesOverview.vm)) 
+                        {
+                            setTimeout(invokeSearch, 100);
+                            return;
+                        }
+                        self.doSearch();
+                    };
+
+                    invokeSearch();
+                   
+                });
+        });
+        
+        var emptyToNull = function (input) {
+            if (input.value === null || input.value === undefined) {
+                return null;
+            }
+
+            var value = input.value.trim();
+            if (value.length === 0) {
+                return null;
+            }
+
+            return value;
+        };
+
+        var trufanu = function (truecb, falsecb) {
+            if (truecb.checked && falsecb.checked) {
+                return null;
+            }
+
+            return truecb.checked;
+        };
+        
+        this.doSearch = function() {
+            
+            var q = {};
+
+            q.OrderNumber = emptyToNull(tbOrderNumber);
+            q.BatchNumberQuery = emptyToNull(tbBatchNumber);
+            q.From = emptyToNull(tbFrom);
+            q.To = emptyToNull(tbTo);
+            q.SegmentId = tbSegmentId.value;
+            q.ClosedBatches = trufanu(cbClosed, cbOpen);
+            q.LockedBatches = trufanu(cbLocked, cbUnlocked);
+            q.BlockedBatchesOnly = cbBlocking.checked;
+            q.InvoiceNr = tbInvnr.value;
+
+            var materialName = emptyToNull(tbMaterial);
+            if (materialName != null) {
+                app.materialHelper.waitMaterialInfoByName(materialName, function(matInfo) {
+                    if (matInfo != null) {
+                        q.MaterialId = matInfo.MaterialId;
+                    }
+                    self.list.setQuery(q);
+                });
+            } else {
+                self.list.setQuery(q);
+            }
+        };
+
+        this.onSearchPanelKeyDown = function (e) {
+
+            var key = (e.code || e.key);
+            if (!key)
+                return;
+
+            if (key.indexOf("Enter") > -1) {
+                self.doSearch();
+            } else if (key.indexOf("Escape") > -1) {
+                self.clean();
+            }
+        };
+    });
+</script>
+
+<link href="/UI/Controls/Inventory/BatchesOverview/BatchSearch.css" rel="stylesheet" />

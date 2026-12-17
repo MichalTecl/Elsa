@@ -1,0 +1,74 @@
+﻿<div id="customerViewPanel">
+    <div id="content" >
+        <div class="customerDialogHead">
+            <a class="customerMail" data-bind="text:Email;href:mailto"></a>
+            <div class="totalSpent">
+                <i data-bind="text:TotalSpent"></i>
+            </div>
+        </div>
+        <div id="customerItems">
+            <div id="customerItemTemplate" class="customerItemDate stackLeft">
+                <span class="customerItemDt" data-bind="text:DisplayTime"></span>
+                <div class="orderItemTemplate" data-bind="class!.hidden:isOrder">
+                    <div class="orderTitle" data-bind="text:Item.OrderNumber; class.canceledOrder:Item.IsCanceled; class.completeOrder:Item.IsComplete"></div>
+                    <div class="orderPrice" data-bind="text:Item.Total"></div>
+                </div>
+                <p class="messageItemTemplate" data-bind="class!.hidden:isMessage;class.customerMessage:Item.IsLeftByCustomer">
+                    <span class="messageAuthor" data-bind="text:Item.Author"></span>
+                    <span class="messageBody" data-bind="text:Item.Body"></span>
+                </p>
+            </div>
+        </div>
+        <div class="omittedItemsContainer" data-bind="class!.hidden:hasOmittedOrders">
+            <span class="ltext">A dalších</span>
+            <span class="valText" data-bind="text:OmittedOrders"></span>
+            <span class="rtext">objednávek</span>
+        </div>
+    </div>
+</div>
+<script src="/Script/Apps/Crm/Customers.VM.js"></script>
+<script>    
+    lt.element("customerViewPanel").withModel("app.customers.vm.selectedCustomer").attach(function(customerItems, customerItemTemplate, content) {
+
+        console.log("CustomerViewPanel instantiated");
+
+        var self = this;
+
+        var windowClickEvent = function() {
+
+            if (app && app.customers && app.customers.vm && app.customers.vm.selectedCustomer) {
+                app.customers.vm.cancelCustomerSelection();
+            }
+        };
+
+        this.bind(function(selectedCustomer) {
+        
+            console.log("selectedCustomer change received");
+
+            if (!!selectedCustomer) {
+                self.style.display = 'block';
+                selectedCustomer.mailto = 'mailto:' + selectedCustomer.Email;
+                
+                var position = app.customers.vm.customerDialogPosition;
+                //self.style.top = position.y + "px";
+
+                window.addEventListener("click", windowClickEvent);
+
+            } else {
+                self.style.display = 'none';
+                window.removeEventListener("click", windowClickEvent);
+                return;
+            }
+
+            for (var i = 0; i < selectedCustomer.Items.length; i++) {
+                var item = selectedCustomer.Items[i];
+                item.isOrder = (item.ItemType === "order");
+                item.isMessage = (item.ItemType === "message");
+            }
+
+            lt.generate(customerItems, customerItemTemplate, selectedCustomer.Items);
+
+        }).selectedCustomerCanBeNull().selectedCustomerToGlobal("app.customers.vm.selectedCustomer");
+        
+    });
+</script>

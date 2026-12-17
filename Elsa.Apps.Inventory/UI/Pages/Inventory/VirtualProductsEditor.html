@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script>
+        var can = {%this_user_stuff%};
+        var __release = "%releasetag%";
+    </script>
+    <title>ELSA</title>
+    <meta charset="utf-8" />
+    <script src="/Bundles/Bundle.ashx?bundle=Lanta"></script>
+    <script src="/Script/Apps/User/UserVM.js"></script>
+    <script src="/UI/Controls/Common/PickItemDialog.js"></script>
+    <link href="/Style/Appearance.css" rel="stylesheet" />
+    <link href="/Style/Layout.css" rel="stylesheet" />
+    <link rel="stylesheet"
+          href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"
+          crossorigin="anonymous" />
+    <link href="VpEditorStyle.css" rel="stylesheet" />
+    <script src="/UI/Controls/Common/TabControl.js"></script>
+    <script src="/UI/Controls/Common/MaterialList/MaterialListVm.js"></script>
+    <script src="/Script/Apps/Inventory/VirtualProducts/VirtualProductsVM.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+    <div replace-by="/UI/Widgets/User/UserWidget.html"></div>
+
+    <div class="panel w4" id="mainTab">
+
+    </div>
+
+    <script>
+        var tab = new app.ui.TabControl(document.getElementById("mainTab"));
+
+        if (can.ProductsAndTags) {            
+            //tab.addTab("Produkty", "/UI/EshopMapping/EshopMappingEditor.html");
+            //tab.addTab("Produkty", "/UI/Controls/Inventory/TaggingEditor.html");
+            //tab.addTab("Tagy", "/UI/Controls/Inventory/VirtualProducts.html");
+        }
+
+        if (can.Materials) {
+            app.virtualProductsEditor.vm.getMaterialInventories(function (inventories) {
+
+                for (var i = 0; i < inventories.length; i++) {
+                    var inventory = inventories[i];
+                    tab.addTab(inventory.Name, "/UI/Controls/Inventory/MaterialsEditor.html", inventory, function (i) {
+                        app.virtualProductsEditor.vm.setCurrentMaterialInventory(i.Id);
+                    });
+                }
+            });
+        }
+
+    </script>
+
+
+    <div replace-by="/UI/Controls/Common/BusyOverlay.html"></div>
+</body>
+</html>

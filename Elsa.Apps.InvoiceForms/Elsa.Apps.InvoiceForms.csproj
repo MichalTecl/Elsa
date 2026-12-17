@@ -150,6 +150,15 @@
     <Content Include="UI\InvoiceFormPackages\InvoiceFormPackages.css" />
     <Content Include="UI\InvoiceFormPackages\InvoiceFormPackages.html" />
     <Content Include="UI\InvoiceFormPackages\InvoiceFormPackages.vm.js" />
+    <Content Include="Script\Apps\Reporting\InvoiceReporting\InvoiceReportingVm.js" />
+    <Content Include="UI\Pages\Invoicing\InvoicingPage.html" />
+    <Content Include="UI\Controls\Reporting\Invoicing\InvoiceFormReports\InvoiceFormReports.css" />
+    <Content Include="UI\Controls\Reporting\Invoicing\InvoiceFormReports\Parts\GenerateButton.html" />
+    <Content Include="UI\Controls\Reporting\Invoicing\InvoiceFormReports\Parts\GenerationLogUi.html" />
+    <Content Include="UI\Controls\Reporting\Invoicing\InvoiceFormReports\Parts\MonthSearchPanel.html" />
+    <Content Include="UI\Controls\Reporting\Invoicing\InvoiceFormReports\ReceivingInvoicesReport.html" />
+    <Content Include="UI\Controls\Reporting\Invoicing\InvoiceFormReports\ReleaseFormsReport.html" />
+    <Content Include="UI\Controls\Reporting\StockLevelReport.html" />
     <None Include="sencha.json" />
     <None Include="app.config" />
     <None Include="packages.config" />

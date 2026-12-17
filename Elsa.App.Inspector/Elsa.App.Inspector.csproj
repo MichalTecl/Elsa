@@ -181,6 +181,10 @@
     <Content Include="UI\Inspector\Inspector.html" />
     <Content Include="UI\Inspector\Inspector.vm.js" />
     <Content Include="UI\Inspector\InspectorCrossUserSelector.html" />
+    <Content Include="UI\Widgets\Inspector\InspectorWidget.html" />
+    <Content Include="SQL\20200202-002 insp_SentOrdersWithoutAssignedItems.sql" />
+    <Content Include="SQL\20201029_002_ordersWithMissingBatches.sql" />
+    <Content Include="SQL\20211121_001_inspfw_fix.sql" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

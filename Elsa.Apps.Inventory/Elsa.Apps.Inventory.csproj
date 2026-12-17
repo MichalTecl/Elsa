@@ -134,8 +134,34 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="packages.config" />
+    <None Include="sencha.json" />
   </ItemGroup>
   <ItemGroup />
+  <ItemGroup>
+    <Content Include="Script\Apps\Inventory\BatchOverview\BatchesOverviewVM.js" />
+    <Content Include="Script\Apps\Inventory\Material\MaterialHelper.js" />
+    <Content Include="Script\Apps\Inventory\VirtualProducts\VirtualProductsVM.js" />
+    <Content Include="Script\Apps\Inventory\WarehouseActions\StockEvents.VM.js" />
+    <Content Include="Script\Apps\Inventory\WarehouseActions\WarehouseActions.VM.js" />
+    <Content Include="Specs\SupplierInvoices.txt" />
+    <Content Include="UI\Controls\Common\MaterialList\MaterialListView.html" />
+    <Content Include="UI\Controls\Common\MaterialList\MaterialListVm.js" />
+    <Content Include="UI\Controls\Inventory\BatchesOverview\BatchList.css" />
+    <Content Include="UI\Controls\Inventory\BatchesOverview\BatchList.html" />
+    <Content Include="UI\Controls\Inventory\BatchesOverview\BatchSearch.css" />
+    <Content Include="UI\Controls\Inventory\BatchesOverview\BatchSearchUI.html" />
+    <Content Include="UI\Controls\Inventory\MaterialsEditor.html" />
+    <Content Include="UI\Controls\Inventory\TaggingEditor.html" />
+    <Content Include="UI\Controls\Inventory\VirtualProducts.html" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\BottomMaterialBatchesEdit.html" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\BottomMaterialBatchesStyle.css" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\StockEventsEditor.html" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\StockEventThrashActionButton.html" />
+    <Content Include="UI\Pages\Inventory\WhEvents.html" />
+    <Content Include="UI\Pages\Inventory\VirtualProductsEditor.html" />
+    <Content Include="UI\Pages\Inventory\VpEditorStyle.css" />
+    <Content Include="UI\Widgets\Warehouse\WarehouseWidget.html" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

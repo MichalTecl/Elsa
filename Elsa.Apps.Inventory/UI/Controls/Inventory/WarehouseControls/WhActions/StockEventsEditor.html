@@ -1,0 +1,140 @@
+﻿<script src="/Script/Apps/Inventory/WarehouseActions/StockEvents.VM.js"></script>
+<div id="stockEventsEditor">
+    <div lt-name="tab">
+    </div>
+    <div class="evtPanel">
+        <div class="formRow">
+            <label for="tbMaterialName">Materiál</label>
+            <div class="autocomplete" lt-name="materialAutocompleteContainer">
+                <input id="tbMaterialName" event-bind="change:onMaterialChanged($tbMaterialName.value)" />
+            </div>
+        </div>
+        
+        <div class="formRow" data-bind="class!.hidden:batchRequired">
+            <label for="tbBatchNr">Šarže</label>
+            <input type="text" id="tbBatchNr" data-bind="value:currentBatchNumber" event-bind="change:onBatchChanged($tbBatchNr.value)"/>
+        </div>
+        
+        <div class="formRow">
+            <label for="tbAmount">Množství</label>
+            <div class="stackLeft">
+                <input id="tbAmount" type="number" step="0.0001" />
+                <div data-bind="text:materialUnit"></div>
+            </div>
+            <div class="suggestList stackLeft" data-key="AmountName" data-bind="itemsSource:suggestedAmounts">
+                <a class="lt-template" data-bind="text:AmountName" event-bind="click:setAmount(Amount, $tbAmount)" ></a>
+            </div>
+        </div>
+        
+        <div class="formRow" data-bind="class!.hidden:currentEventType.RequiresNote">
+            <label for="tbNote">Důvod</label>
+            <textarea id="tbNote"></textarea>
+        </div>
+        
+        <div class="formActions">
+            <button class="butCancel" event-bind="click:cancel"></button>
+            <button class="butSubmit restricted-StockEventsCreation" event-bind="click:save($tbMaterialName.value, $tbBatchNr.value, $tbAmount.value, $tbNote.value)"></button>
+        </div>
+
+    </div>
+</div>
+<script>
+    lt.element("stockEventsEditor").withModel("app.StockEvents.vm").attach(function(tab, tbMaterialName, materialAutocompleteContainer, tbAmount, tbNote, tbBatchNr) {
+
+        var tabsCreated = false;
+
+        const eventTypesTab = new app.ui.TabControl(tab);
+        const self = this;
+
+        var switchEventType = function(etypeModel) {
+            app.StockEvents.vm.changeCurrentEventType(etypeModel.Id);
+        };
+
+        this.bind(function (eventTypes, currentEventType) {
+
+            if (!tabsCreated) {
+                for (let i = 0; i < eventTypes.length; i++) {
+                    var etype = eventTypes[i];
+                    eventTypesTab.addTab(etype.TabTitle, null, etype, switchEventType, etype.Id);
+                }
+
+                tabsCreated = true;
+            }
+
+            if (!!currentEventType) {
+                eventTypesTab.selectTab(currentEventType.Id);
+            }
+            
+        }).currentEventTypeCanBeNull();
+
+        this.bind(function (currentEventType) {
+
+            tbMaterialName.value = "";
+            
+            eventTypesTab.selectTab(currentEventType.Id);
+
+            var model = app.urlBus.get("setStockEvent");
+            if (!!model) {
+                tbMaterialName.value = model.MaterialName;
+                tbBatchNr.value = model.BatchNumber;
+                tbAmount.value = model.Amount;
+
+                app.StockEvents.vm.setMaterialId(model.MaterialId);
+            }
+        });
+
+        this.onMaterialChanged = function(materialName) {
+            const mat = app.materialHelper.getMaterialInfoByName(materialName);
+            let mid = null;
+            if (!!mat) {
+                mid = mat.MaterialId;
+            }
+            app.StockEvents.vm.setMaterialId(mid);
+        };
+
+        this.onBatchChanged = function(qry) {
+            app.StockEvents.vm.findBatch(qry);
+        };
+
+        this.setAmount = function(amount, textBox) {
+            textBox.value = amount;
+        };
+
+        app.ui.autosuggest(materialAutocompleteContainer, app.warehouseActions.vm.searchMaterialNames);
+
+        this.cancel = function () {
+            tbMaterialName.value = "";
+            tbAmount.value = null;
+            tbNote.value = null;
+            app.StockEvents.vm.cancelEdit();
+
+            app.urlBus.clear("setStockEvent");
+        };
+
+        this.save = function(materialName, batchNumber, strAmount, note) {
+            var material = app.materialHelper.getMaterialInfoByName(materialName);
+            if (material == null) {
+                throw new Error("Neplatný název materiálu");
+            }
+
+            if ((!material.AutomaticBatches) && ((batchNumber || "").trim().length < 1)) {
+                throw new Error("Šarže musí být zadána");
+            }
+
+            if (app.StockEvents.vm.currentEventType.RequiresNote && ((note || "").trim().length < 5)) {
+                throw new Error("Důvod musí mít alespoň pět znaků");
+            }
+
+            var numAmount = parseFloat(strAmount);
+            if (isNaN(numAmount) || numAmount <= 0) {
+                throw new Error("Množství musí být kladné číslo");
+            }
+
+            app.StockEvents.vm.save(material.MaterialId, batchNumber, numAmount, note, function () {
+                app.urlBus.clear("setStockEvent");
+                self.cancel();
+            });
+        };      
+        
+    });
+</script>

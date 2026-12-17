@@ -50,9 +50,86 @@
     padding-top:10px;
 }
 
-button.addBatchBut {
-    margin-left:12px;
-    margin-bottom:10px;
+.whBatchToolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 12px;
+    margin-bottom: 10px;
+}
+
+.whBatchToolbarBut {
+    min-width: 36px;
+    height: 34px;
+}
+
+/* dialogs */
+
+.whBatchDialogOverlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    z-index: 1000;
+    overflow-y: auto;
+    padding: 40px 10px;
+    box-sizing: border-box;
+}
+
+.whBatchDialogOverlay.open {
+    display: flex;
+}
+
+.whBatchDialog {
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.3);
+    padding: 16px 20px;
+    width: 640px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.whBatchUploadDialog {
+    width: 460px;
+}
+
+.whBatchDialogHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.whBatchDialogHead h3 {
+    margin: 0;
+}
+
+.whBatchDialogClose {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 1.2em;
+}
+
+.whBatchDialog .batchEditPanel {
+    margin: 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    border: none;
+    padding: 0;
+}
+
+.whBatchDialog .batchEditPanel:hover {
+    box-shadow: none;
+}
+
+.whBatchTemplateLink {
+    display: inline-block;
+    margin-bottom: 12px;
 }
 
 
@@ -87,28 +164,3 @@ button.addBatchBut {
 #loadOlderBatches:hover {
     opacity:1;
 }
-
-.xlsInvoicesPanel {
-    padding: 6px;
-    margin-left: 6px;
-    margin-bottom: 10px;
-}
-
-    .xlsInvoicesPanel .fa-file-excel {
-        font-size: 2em;
-    }
-
-    .xlsInvoicesPanel a, form {
-        display: none;
-        margin-bottom: 20px;
-    }
-
-    .xlsInvoicesPanel:hover a {
-        display: block;
-        margin-top: 10px;
-        margin-bottom: 10px;
-    }
-
-    .xlsInvoicesPanel:hover form {
-        display: block;
-    }

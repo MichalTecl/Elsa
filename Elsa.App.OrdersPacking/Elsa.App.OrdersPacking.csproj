@@ -132,6 +132,16 @@
     <Content Include="UI\OrdersReview\OrdersReview.css" />
     <Content Include="UI\OrdersReview\OrdersReview.html" />
     <Content Include="UI\OrdersReview\OrdersReview.VM.js" />
+    <Content Include="Script\Apps\Packing\OrdersPacking.VM.js" />
+    <Content Include="UI\Pages\Packing\OrdersPacking.html" />
+    <Content Include="UI\Pages\Packing\PackingUI.css" />
+    <Content Include="UI\Pages\Packing\Partial\BatchSelectorTemplate.html" />
+    <Content Include="UI\Widgets\OrderProcessing\OrdersProcessingWidget.html" />
+    <Content Include="UI\Controls\Common\CustomerView\Customer.html" />
+    <Content Include="UI\Controls\Common\CustomerView\CustomerViewStyle.css" />
+    <Content Include="UI\Controls\Common\CustomerView\ajax-loader.gif" />
+    <Content Include="UI\Controls\Common\CustomerView\CustomerViewPanel.html" />
+    <Content Include="Script\Apps\Crm\Customers.VM.js" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

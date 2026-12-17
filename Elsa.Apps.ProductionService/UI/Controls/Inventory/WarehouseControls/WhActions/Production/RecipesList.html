@@ -1,0 +1,54 @@
+﻿<div id="recipesListUi">
+    <div data-bind="itemsSource:recipes" data-key="MaterialId">
+        <div class="lt-template recipeListItemContainer" data-bind="class!.hidden:Visible"> 
+            <div data-bind="text:MaterialName" class="recipeListMaterialNode"></div>
+            <div data-bind="itemsSource:Recipes" data-key="RecipeId" class="recipeListMaterialRecipesList">
+                <div class="lt-template stackLeft recipeRow" data-bind="class!.hidden:Visible;class!.deletedRecipe:IsActive">
+
+                    <div data-bind="text:RecipeName" class="recipeItem" event-bind="click:onRecipeClick(RecipeId)"></div>
+
+                    <div class="stackLeft recipeActions restricted-ReceptureEdits">
+                        <div class="recipeEditDisabledControl">
+                            <i class="fas fa-heart faButton" data-bind="class!.hidden:IsFavorite" event-bind="click:toggleFavoriteRecipe(RecipeId)"></i>
+                            <i class="far fa-heart faButton" data-bind="class.hidden:IsFavorite" event-bind="click:toggleFavoriteRecipe(RecipeId)"></i>
+                        </div>
+                        <div class="recipeEditControl">
+                            <i class="far fa-eye-slash faButton" data-bind="class.hidden:IsActive" event-bind="click:toggleDeleted(RecipeId)"></i>
+                            <i class="far fa-eye faButton" data-bind="class!.hidden:IsActive" event-bind="click:toggleDeleted(RecipeId)"></i>
+                        </div>
+                        <i class="far fa-clone faButton recipeEditControl" event-bind="click:cloneRecipe(MaterialId, RecipeId)"></i>
+                        <i class="fas fa-edit faButton recipeEditControl" event-bind="click:editRecipe(MaterialId, RecipeId)"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="restricted-ReceptureEdits">
+                <i class="fas fa-plus faButton recipeEditControl" event-bind="click:editRecipe(MaterialId)"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    lt.element("recipesListUi").withModel("app.productionService.vm").attach(function() {
+        this.toggleFavoriteRecipe = function(recipeId) {
+            app.productionService.vm.toggleFavorite(recipeId);
+        };
+
+        this.toggleDeleted = function(recipeId) {
+            app.productionService.vm.toggleDeleted(recipeId);
+        };
+
+        this.onRecipeClick = function(recipeId) {
+            app.productionService.vm.setProducingRecipe(recipeId);
+        };
+
+        this.editRecipe = function(materialId, recipeId) {
+            app.recipesEditor.vm.editRecipe(materialId, recipeId || 0);
+        };
+
+        this.cloneRecipe = function (materialId, recipeId) {
+            app.recipesEditor.vm.cloneRecipe(materialId, recipeId);
+        };
+    });
+</script>
+<link href="/UI/Controls/Inventory/WarehouseControls/WhActions/Production/RecipeList.css" rel="stylesheet" />

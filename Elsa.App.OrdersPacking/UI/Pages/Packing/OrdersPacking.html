@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script>
+        var can = {%this_user_stuff%};
+        var __release = "%releasetag%";
+    </script>
+    <title>ELSA</title>
+    <meta charset="utf-8" />
+    <script src="/Bundles/Bundle.ashx?bundle=Lanta"></script>
+    <script src="/Script/Apps/User/UserVM.js"></script>
+    <link href="/Style/Appearance.css" rel="stylesheet" />
+    <link href="/Style/Layout.css" rel="stylesheet" />
+    <link rel="stylesheet"
+          href="https://use.fontawesome.com/releases/v5.15.4/css/all.css"
+          crossorigin="anonymous" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+    <div class="panel w4" style="height:100%">
+        <div class="panelContent" id="packingUi" >
+            <div class="panelHead" style="margin: 0; margin-bottom: 10px;">
+                <div class="panelTitle">Balení objednávek</div>
+            </div>
+            <a id="orderImportFailuresRibbon"
+               class="orderImportFailuresRibbon"
+               href="/UI/OrdersInfo/OrderImportFailures.html"
+               style="display:none">
+                <i class="fas fa-cloud-rain"></i>
+                <span id="orderImportFailuresRibbonText"></span>
+            </a>
+            <div id="packingUiMainCont">
+                <div id="orderSearchPanel">
+                    <div id="notSentBanner" style="display:none">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="notSentBannerText"></span>
+                    </div>
+                    <div id="tbSearchContainer">
+                        <input id="tbSearch" event-bind="keydown:onSearchKeyDown(event, this.value)" data-bind="value:currentQuery"/>
+                    </div>
+                    <div id="ordersList">
+                        <p>Načítám objednávky...</p>
+                        <div id="orderTemplate" lt-name="holder" event-bind="click:onPreviewOrderClick($holder)">
+                            <div class="previewOrderTitle" data-bind="text:CustomerName"></div>
+                            <div class="previewOrderItemsList" lt-name="itemsList">
+                                <div lt-name="itemTemplate" class="previewItemContainer">
+                                    <i class="previewItemQuantity" data-bind="text:Quantity"></i>
+                                    <i class="previewItemName" data-bind="text:Name"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="orderViewPanel">
+                    <div id="orderOverviewPanel" class="stackLeft">
+                        <i class="far fa-caret-square-left faButton" event-bind="click:onPackingCancel"></i>
+
+                        <i id="lblOrderNumber" data-bind="text:currentOrder.OrderNumber"></i>
+
+                        <div id="lblCustomer" fill-by="/UI/Controls/Common/CustomerView/Customer.html" data-bind="customerName:currentOrder.CustomerName; customerEmail:currentOrder.CustomerEmail"></div>
+
+                        <i id="lblPrice" data-bind="text:currentOrder.Price"></i>
+
+                        <div class="stackRight" id="rightItems">
+                            <i id="icoChecklistMode" class="fas fa-tasks" data-bind="class.activated:checklistMode" event-bind="click:toggleChecklistMode()"></i>
+                            <i id="lblSourceErp" data-bind="text:currentOrder.ErpName"></i>
+                        </div>
+                    </div>
+                    <div id="orderNotesPanel">
+
+                        <div id="customerRelatedMessagePanel" data-bind="class!.hidden:currentOrder.hasCustomerRelatedMessage">
+                            <pre id="customerRelatedMessage" data-bind="text:currentOrder.CustomerRelatedMessage"></pre>
+                        </div>
+
+                        <div class="orderDiscountsPanel" data-bind="class!.hidden:currentOrder.hasDiscount">
+                            <div class="discountTitle">Sleva:</div>
+                            <div class="discountText" data-bind="text:currentOrder.DiscountsText"></div>
+                        </div>
+                        <div id="customerNotePanel" class="noteContainer" data-bind="class!.hidden:currentOrder.hasCustomerNote">
+                            <div id="customerNoteTitle" class="noteTitle">
+                                <i class="far fa-minus-square noteSectionExpander" data-bind="class!.hidden:customerNoteExpanded" event-bind="click:toggleCustomerNoteExpansion()"></i>
+                                <i class="far fa-plus-square noteSectionExpander" data-bind="class.hidden:customerNoteExpanded" event-bind="click:toggleCustomerNoteExpansion()"></i>
+                                <span>Vzkaz od zákazníka</span>
+                            </div>
+                            <pre id="customerNoteBody" class="noteBody" data-bind="text:currentOrder.CustomerNote;class!.hidden:customerNoteExpanded"></pre>
+                        </div>
+                        <div id="internalNotePanel" class="noteContainer" data-bind="class!.hidden:currentOrder.displayInternalNote;class.pulseAnimation:currentOrder.hasInternalNote">
+                            
+                            <div id="internalNoteTitle" class="noteTitle">
+                                <i class="far fa-minus-square noteSectionExpander" data-bind="class!.hidden:internalNoteExpanded" event-bind="click:toggleInternalNoteExpansion()"></i>
+                                <i class="far fa-plus-square noteSectionExpander" data-bind="class.hidden:internalNoteExpanded" event-bind="click:toggleInternalNoteExpansion()"></i>
+                                <span>Interní poznámka</span>
+                            </div>
+                            <div data-bind="class!.hidden:loadingInternalNote">Načítám...</div>
+                            <span data-bind="class!.hidden:internalNoteExpanded">
+                                <p id="internalNoteBody" class="noteBody" data-bind="text:currentOrder.InternalNote;class.hidden:loadingInternalNote"></p>
+                            </span>
+                        </div>
+                    </div>
+                    <div id="orderItemsContainer">
+                        
+                        <div id="itemsList">
+                            <div id="itemTemplate" class="pckOrderItemContainer lt-template">
+                                <div class="stackLeft pckOrderItem">
+                                    <div class="checklistModeCheckboxContainer" data-bind="class!.hidden:showCheckbox">
+                                        <input type="checkbox" data-bind="checked:isChecked" event-bind="change:onItemCheckboxChanged(VM, this.checked)" />
+                                    </div>
+                                    <div class="itemQty" data-bind="text:Quantity; class.highlightQuantity:highlightQuantity"></div>
+                                    <div class="multiply" data-bind="class.highlightQuantity:highlightQuantity">x</div>
+                                    <div class="itemTitle" data-bind="text:ProductName"> </div>
+                                    <div lt-name="rootItemBatchSelector">
+                                    </div>
+                                </div>
+
+                                <div lt-name="kitGroupsList" class="kitGroupsList" data-bind="class!.hidden:isKit">
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div id="kitGroupTemplate" class="kitGroupContainer lt-template" data-bind="class.hasSelectedItem:hasSelectedItem; class!.needsSelection:hasSelectedItem">
+                            <div class="kitItemIndexMarker" data-bind="class!.hidden:isKitItemIndexHead; text:kitItemIndexText"></div>
+                            <div class="stackLeft">
+                                <div class="selectionGroupName" data-bind="text:GroupName"></div>
+                                <div class="kitSelectedItemContainer stackLeft" data-bind="class!.hidden:hasSelectedItem">
+                                    <div class="checklistModeCheckboxContainer" data-bind="class!.hidden:SelectedItem.showCheckbox">
+                                        <input type="checkbox" data-bind="checked:SelectedItem.isChecked" event-bind="change:onItemCheckboxChanged(SelectedItem, this.checked)" />
+                                    </div>
+                                    <div class="kitSelectedItem" data-bind="text:SelectedItem.ProductName"></div>
+                                    <div lt-name="rootItemBatchSelector">
+                                    </div>
+                                    <i class="fas fa-circle-notch faButton" event-bind="click:onKitItemSelectionCancel(VM)"></i>
+                                </div>
+                            </div>
+                            <div lt-name="kitGroupItems" data-bind="class.hidden:hasSelectedItem"></div>
+                        </div>
+
+                        <div id="kitItemTemplate" class="lt-template kitItemContainer stackLeft">
+                            <div class="kitItemSelectButton faButton" event-bind="click:onKitItemClick(VM)">
+                                <i class="far fa-circle"></i>
+                                <i class="fas fa-circle"></i>
+                            </div>
+                            <div data-bind="text:Shortcut"></div>
+                        </div>
+
+                    </div>
+                    <div id="packingControlPanel">
+
+                        <div id="batchReleaseButtons">
+                            <button class="restricted-OrderBatchAssignment" id="butReleaseAllocations" event-bind="click:releaseBatches">Uvolnit šarže v neodeslaných zásilkách</button>
+                        </div>
+
+                        <div id="packingActions">
+                            <button class="restricted-OrderBatchAssignment"
+                                    id="butReleaseOrderAllocations"
+                                    title="Odebere šarže této objednávce a vrátí se na zadání čísla objednávky. Objednávka NEBUDE zabalena."
+                                    event-bind="click:releaseCurrentOrderBatches">
+                                <i class="fas fa-sign-out-alt fa-flip-horizontal"></i>
+                                <span>Odebrat této objednávce šarže</span>
+                            </button>
+                            <span style="display:block">
+                            <div id="butMarkPacked" 
+                                 class="restricted-MarkOrderPacked"
+                                 event-bind="mousedown:onPackButtonMouseDown(this); mouseup:onPackButtonMouseUp(this); mouseout:onPackButtonMouseUp(this); blur:onPackButtonMouseUp(this); mouseenter:onPackButtonHover(this); hover:onPackButtonHover(this)">
+                                <div id="progressContainer">
+                                    <div id="progressBar"></div>
+                                </div>
+                                <div id="packingText">Zabaleno</div>
+                            </div>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    
+<script>
+
+    var batchSelectorController = function(batchAssignmentList, batchItemTemplate) {
+        
+        var self = this;
+
+        this.bind(function(BatchAssignment) {
+
+            lt.generate(batchAssignmentList, batchItemTemplate, BatchAssignment);
+
+        });
+                
+        var onBatchNumberEntered = function(model, query, orderItemId, allocatedQuantity) {
+            app.ordersPacking.vm.setBatch(model, query);
+        };
+
+        var batchNumberEntryEventListener = function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+
+                var value = this.value.trim();
+                if (value.length < 3) {
+                    alert("Zadejte nejméně tři poslední číslice z čísla šarže");
+                    return;
+                }
+                
+                onBatchNumberEntered(this["eli-assignmentModel"], value, this["eli-orderItemId"], this["eli-allocatedQty"]);
+
+                self.undoChange(this["eli-tbBatchSearch"], this["eli-lblBatchNumber"]);
+            }
+        };
+
+        this.onChangeBatchClick = function (tbBatchSearch, lblBatchNumber, model) {
+           
+            if (tbBatchSearch.style.display === 'block') {
+                return;
+            }
+
+            tbBatchSearch.style.display = 'block';
+            lblBatchNumber.style.display = 'none';
+            
+            tbBatchSearch["eli-assignmentModel"] = model;
+            tbBatchSearch["eli-tbBatchSearch"] = tbBatchSearch;
+            tbBatchSearch["eli-lblBatchNumber"] = lblBatchNumber;
+            tbBatchSearch.addEventListener("keydown", batchNumberEntryEventListener);
+            
+            setTimeout(function() { tbBatchSearch.focus(); }, 0);
+        };
+
+        this.decreaseAmount = function(model) {
+            app.ordersPacking.vm.decreaseAmount(model);
+        };
+
+        this.undoChange = function (tbBatchSearch, lblBatchNumber) {
+            tbBatchSearch.addEventListener("keydown", batchNumberEntryEventListener);
+            tbBatchSearch.style.display = 'none';
+            tbBatchSearch.value = '';
+            lblBatchNumber.style.display = 'block';
+        };
+    };
+
+    lt.element("packingUi")
+        .withModel("app.ordersPacking.vm")
+        .attach(function (orderSearchPanel, orderViewPanel, tbSearch, orderOverviewPanel, itemsList, itemTemplate, kitGroupTemplate, kitItemTemplate, progressBar, ordersList, orderTemplate) {
+
+            var self = this;
+
+            self.toggleCustomerNoteExpansion = () => app.ordersPacking.vm.customerNoteExpanded = !app.ordersPacking.vm.customerNoteExpanded;
+            self.toggleInternalNoteExpansion = () => app.ordersPacking.vm.internalNoteExpanded = !app.ordersPacking.vm.internalNoteExpanded;
+
+
+            var focusSearch = function() {
+                setTimeout(function() {
+                    tbSearch.focus();
+
+                    try {
+                        tbSearch.select();
+                    }catch (e){}
+
+                    try {
+                        tbSearch.setSelectionRange(0, tbSearch.value.length);
+                    }catch(e){}
+
+                }, 10);
+
+
+
+            };
+
+            var kitGroupController = function(kitGroupItems, rootItemBatchSelector) {
+                this.bind(function(GroupItems) {
+                        lt.generate(kitGroupItems, kitItemTemplate, GroupItems, function(i) { return i.Id; });
+                });
+
+                this.bind(function(SelectedItem) {
+                    if (!!SelectedItem) {
+                        lt.fillBy(rootItemBatchSelector,
+                            "/UI/Pages/Packing/Partial/BatchSelectorTemplate.html",
+                            function() {
+                                lt.element(rootItemBatchSelector).attach(batchSelectorController);
+                                lt.setViewModel(rootItemBatchSelector, SelectedItem);
+                            });
+                    }
+                });
+            };
+
+            var itemController = function(kitGroupsList, rootItemBatchSelector) {
+
+                this.bind(function(KitItems) {
+                    lt.generate(kitGroupsList,
+                        kitGroupTemplate,
+                        KitItems,
+                        function(k) { return k.uid; },
+                        kitGroupController);
+                });
+
+                lt.fillBy(rootItemBatchSelector, "/UI/Pages/Packing/Partial/BatchSelectorTemplate.html", function() {
+                    lt.element(rootItemBatchSelector).attach(batchSelectorController);
+                });
+            };
+
+            this.bind(function(notSentBanner) {
+                var banner = document.getElementById("notSentBanner");
+                document.getElementById("notSentBannerText").textContent = notSentBanner || "";
+                banner.style.display = (!!notSentBanner) ? "flex" : "none";
+            });
+
+            this.bind(function(currentOrder) {
+                if (currentOrder === null || currentOrder === undefined) {
+                    orderSearchPanel.style.display = 'block';
+                    orderViewPanel.style.display = 'none';
+                    focusSearch();
+                } else {
+                    orderSearchPanel.style.display = 'none';
+                    orderViewPanel.style.display = 'flex';
+                    
+                    lt.generate(itemsList,
+                        itemTemplate,
+                        currentOrder.Items,
+                        function(i) { return i.ItemId; },
+                        itemController);
+                }
+            }).currentOrderCanBeNull();
+            
+            this.onSearchKeyDown = function(event, value) {
+
+                if (event.key !== "Enter") {
+                    return;
+                }
+            
+                app.ordersPacking.vm.searchOrder(value);
+            };
+
+            this.onPackingCancel = function() {
+                app.ordersPacking.vm.cancelCurrentOrder();
+                
+            };
+
+            self.onKitItemClick = function(model) {
+                app.ordersPacking.vm.selectKitItem(model.refData.orderItemId, model.Id, model.refData.kitItemIndex);
+            };
+
+            self.onKitItemSelectionCancel = function(model) {
+                app.ordersPacking.vm.undoKitItemSelection(model.SelectedItem.ItemId);
+
+                console.log(model);
+            };
+
+            var markPacked = function() {
+                try {
+                    app.ordersPacking.vm.packOrder();
+                } catch (e) {
+                    alert(e.message);
+                } 
+            };
+
+            var timer = null;
+            
+            self.onPackButtonMouseDown = function (button) {
+
+                try {
+                    app.ordersPacking.vm.validateCurrentOrder();
+                } catch (e) {
+                    alert(e.message);
+                    return;
+                }
+
+
+                timer = setTimeout(markPacked, 1000);
+                progressBar.style.transition = "width 1s";
+                progressBar.style.width = "100%";
+            };
+
+            self.onPackButtonMouseUp = function (button) {
+                clearTimeout(timer);
+                progressBar.style.transition = "width 0.2s";
+                progressBar.style.width = "0%";
+                itemsList.setAttribute("class", "");
+            };
+            
+            self.onPackButtonHover = function(button) {
+                itemsList.setAttribute("class", "highlightErrors");
+            }
+
+            self.releaseBatches = function() {
+                app.ordersPacking.vm.releaseBatches();
+            };
+
+            self.releaseCurrentOrderBatches = function() {
+                app.ordersPacking.vm.releaseCurrentOrderBatches();
+            };
+
+            document.onkeydown = function (evt) {
+                evt = evt || window.event;
+                var isEscape = false;
+                if ("key" in evt) {
+                    isEscape = (evt.key === "Escape" || evt.key === "Esc");
+                } else {
+                    isEscape = (evt.keyCode === 27);
+                }
+                if (isEscape) {
+                    self.onPackingCancel();
+                }
+            };
+
+            var orderItemController = function(itemsList, itemTemplate) {
+                this.bind(function(Items) {
+                    lt.generate(itemsList, itemTemplate, Items);
+                });
+
+            };
+
+            this.bind(function(ordersToPack) {
+                lt.generate(ordersList, orderTemplate, ordersToPack, function(o) { return o.OrderId; }, orderItemController);
+            });
+
+            this.onPreviewOrderClick = function(item) {
+                var model = lt.getViewModel(item);
+                tbSearch.value = model.OrderNumber;
+                app.ordersPacking.vm.searchOrder(model.OrderNumber);
+            };
+
+            this.toggleChecklistMode = function() {
+                app.ordersPacking.vm.toggleChecklistMode();
+                lt.notify();
+            };
+
+            this.onItemCheckboxChanged = function(model, checked) {
+                app.ordersPacking.vm.setItemChecked(model.ItemId, checked);
+                lt.notify();
+            };
+
+        });
+
+</script>
+
+<script>
+    (function () {
+        var ribbon = document.getElementById("orderImportFailuresRibbon");
+        var ribbonText = document.getElementById("orderImportFailuresRibbonText");
+
+        var updateOrderImportFailuresRibbon = function () {
+            lt.api("/ordersInfo/GetOrderImportFailuresCount").silent().get(function (count) {
+                var failuresCount = Number(count || 0);
+                ribbon.style.display = failuresCount > 0 ? "flex" : "none";
+                ribbonText.textContent = "Nezdařené importy (" + failuresCount + ")";
+            });
+        };
+
+        updateOrderImportFailuresRibbon();
+        setInterval(updateOrderImportFailuresRibbon, 30000);
+    })();
+</script>
+    
+<script src="/Script/Apps/Packing/OrdersPacking.VM.js"></script>
+<link href="PackingUI.css" rel="stylesheet" />
+    
+    <div replace-by="/UI/Controls/Common/BusyOverlay.html"></div>
+</body>
+</html>

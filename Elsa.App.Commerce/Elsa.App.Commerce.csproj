@@ -116,6 +116,13 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="packages.config" />
+    <None Include="sencha.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Script\Apps\Orders\Orders.VM.js" />
+    <Content Include="Script\Apps\Orders\PaymentPairing.VM.js" />
+    <Content Include="UI\Pages\PaymentPairing.html" />
+    <Content Include="UI\Widgets\Orders\OrdersOverviewWidget.html" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

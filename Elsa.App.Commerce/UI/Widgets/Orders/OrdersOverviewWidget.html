@@ -1,0 +1,52 @@
+﻿
+<script src="/Script/Common/Elsa.UI.buildGrid.js"></script>
+<script src="/Script/Apps/Orders/Orders.VM.js"></script>
+
+<div class="panel w1" >
+    <div class="panelHead">
+        <div class="panelTitle">Přehled objednávek</div>
+    </div>
+
+    <div class="panelContent" id="ordersOvwPanel" style="">
+        <div class=" restricted-ShowOrdersSummary">
+            <div id="grid"></div>
+            <p class="gridLegend">Přehled za poslední měsíc</p>
+        </div>
+
+        <div class="actionTile restricted-OpenPaymentPairingApp">
+            <i class="fas fa-hand-holding-usd actionTileIcon"></i>
+            <a id="missingPaymentsLink" href="/UI/Pages/PaymentPairing.html"></a>
+        </div>
+
+        <div class="actionTile restricted-OrdersInfoAppView">
+            <i class="fas fa-list actionTileIcon"></i>
+            <a href="/UI/OrdersInfo/OrdersInfo.html">Objednávky</a>
+        </div>
+
+    </div>
+
+</div>
+<script>
+    lt.element("ordersOvwPanel").withModel("app.orders.vm").attach(function (grid, missingPaymentsLink) {
+
+        this.bind(function(ordersOverview) {
+
+            var build = function () {
+
+                if (!window.elsa) {
+                    setTimeout(build, 100);
+                    return;
+                }
+
+                elsa.ui.buildGrid(ordersOverview, grid);
+            };
+
+            build();
+        });
+
+        this.bind(function (missingPaymentsOverview) {
+            missingPaymentsLink.innerHTML = missingPaymentsOverview.Count + ' nezaplacených objednávek';
+        });
+
+    });
+</script>

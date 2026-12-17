@@ -94,6 +94,11 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+    <None Include="sencha.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Script\Apps\SaleEvents\SaleEvents.VM.js" />
+    <Content Include="UI\Controls\Inventory\SaleEvents.html" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
