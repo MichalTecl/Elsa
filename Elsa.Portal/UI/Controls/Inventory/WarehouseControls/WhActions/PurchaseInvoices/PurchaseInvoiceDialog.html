@@ -1,0 +1,207 @@
+﻿<div id="purchaseInvoiceDialog" class="whBatchDialogOverlay" data-bind="class.open:dialogOpen">
+    <div class="whBatchDialog piDialog">
+        <div class="whBatchDialogHead">
+            <h3 data-bind="text:invoice.Title"></h3>
+            <button type="button" class="whBatchDialogClose" title="Zavřít" event-bind="click:closeInvoice"><i class="fas fa-times"></i></button>
+        </div>
+
+        <!-- Hlavicka -->
+        <div class="piHead form" event-bind="change:headChanged(this)">
+            <div class="piHeadGrid">
+                <div class="formRow">
+                    <label>Číslo faktury</label>
+                    <input data-bind="value:invoice.InvoiceNumber; disabled:invoice.IsProcessed" update-model="InvoiceNumber" />
+                </div>
+                <div class="formRow">
+                    <label>Var. symbol</label>
+                    <input data-bind="value:invoice.VarSymbol; disabled:invoice.IsProcessed" update-model="VarSymbol" />
+                </div>
+                <div class="formRow">
+                    <label>Datum faktury</label>
+                    <input type="date" data-bind="value:invoice.IssueDt; disabled:invoice.IsProcessed" update-model="IssueDt" />
+                </div>
+                <div class="formRow">
+                    <label>Dodavatel</label>
+                    <div class="autocomplete">
+                        <input data-bind="value:invoice.Supplier; disabled:invoice.IsProcessed" update-model="Supplier" event-bind="focus:attachSupplierSuggest(this)" />
+                    </div>
+                    <div class="piOriginal hidden" data-bind="class!.hidden:invoice.ShowSupplierFromDocument">
+                        na faktuře: <span data-bind="text:invoice.SupplierFromDocument"></span>
+                    </div>
+                </div>
+                <div class="formRow">
+                    <label>Měna</label>
+                    <input class="piShort" data-bind="value:invoice.CurrencySymbol; disabled:invoice.IsProcessed" update-model="CurrencySymbol" />
+                </div>
+                <div class="formRow">
+                    <label>Cena dopravy</label>
+                    <input class="piShort" data-bind="value:invoice.ShippingCostText; disabled:invoice.IsProcessed" update-model="ShippingCostText" />
+                </div>
+                <div class="formRow">
+                    <label>Celková cena</label>
+                    <input class="piShort" data-bind="value:invoice.TotalPriceText; disabled:invoice.IsProcessed" update-model="TotalPriceText" />
+                </div>
+            </div>
+            <div class="formRow">
+                <label>Poznámka</label>
+                <textarea rows="2" data-bind="value:invoice.Note; disabled:invoice.IsProcessed" update-model="Note"></textarea>
+            </div>
+            <div class="piAudit" data-bind="text:invoice.AuditText"></div>
+        </div>
+
+        <!-- Problemy -->
+        <div class="piIssues" data-bind="itemsSource:invoice.Issues" data-key="Id">
+            <div class="piIssue lt-template" data-bind="class.piIssueError:IsOpenError; class.piIssueWarning:IsOpenWarning; class.piIssueApproved:IsApproved">
+                <i class="fas fa-times-circle hidden" data-bind="class!.hidden:IsOpenError"></i>
+                <i class="fas fa-exclamation-triangle hidden" data-bind="class!.hidden:IsOpenWarning"></i>
+                <i class="fas fa-check hidden" data-bind="class!.hidden:IsApproved"></i>
+                <span class="piIssueText" data-bind="text:Message"></span>
+                <span class="piApprovedInfo" data-bind="text:ApprovedInfo"></span>
+                <button type="button" class="piApproveButton hidden" data-bind="class!.hidden:CanApprove" event-bind="click:approveWarning(Id)">Schválit</button>
+            </div>
+        </div>
+
+        <!-- Radky -->
+        <div class="piRows" data-bind="itemsSource:invoice.Rows" data-key="RowId">
+            <div class="piRow lt-template" event-bind="change:rowChanged(VM, this)"
+                 data-bind="class.piRowError:HasError; class.piRowWarning:ShowWarning; class.piRowExcluded:IsExcluded">
+                <div class="piRowTitle">
+                    <span data-bind="text:Title"></span>
+                    <span class="piExcludedLabel hidden" data-bind="class!.hidden:IsExcluded">vyloučeno</span>
+                    <span class="piRowActions">
+                        <i class="fas fa-ban piExcludeIcon hidden" title="Vyloučit položku z naskladnění" data-bind="class!.hidden:CanExclude" event-bind="click:excludeRow(VM)"></i>
+                        <i class="fas fa-undo piExcludeIcon hidden" title="Vrátit položku do faktury" data-bind="class!.hidden:CanInclude" event-bind="click:includeRow(VM)"></i>
+                    </span>
+                </div>
+                <div class="piRowFields">
+                    <div class="piCell">
+                        <label>Číslo šarže</label>
+                        <input placeholder="automaticky" data-bind="value:BatchNumber; disabled:IsLocked" update-model="BatchNumber" />
+                        <div class="piOriginal hidden" data-bind="class!.hidden:BatchDiffers">
+                            od dodavatele: <span data-bind="text:SupplierBatchIdentifier"></span>
+                        </div>
+                    </div>
+                    <div class="piCell">
+                        <label>Materiál</label>
+                        <div class="autocomplete">
+                            <input data-bind="value:MaterialName; disabled:IsLocked" update-model="MaterialName" event-bind="focus:attachMaterialSuggest(this)" />
+                        </div>
+                    </div>
+                    <div class="piCell">
+                        <label>Množství</label>
+                        <input data-bind="value:AmountText; disabled:IsLocked" update-model="AmountText" />
+                    </div>
+                    <div class="piCell">
+                        <label>Jednotka</label>
+                        <select data-bind="itemsSource:UnitOptions; disabled:IsLocked" data-key="Symbol" update-model="UnitSymbol">
+                            <option class="lt-template" data-bind="value:Symbol; text:Symbol; selected:IsSelected"></option>
+                        </select>
+                    </div>
+                    <div class="piCell">
+                        <label>Cena bez DPH</label>
+                        <input data-bind="value:UntaxedPriceText; disabled:IsLocked" update-model="UntaxedPriceText" />
+                    </div>
+                    <div class="piCell piCellFinal">
+                        <label>Výsledná cena</label>
+                        <a href="#" class="piFinalPrice" title="Zobrazit výpočet" data-bind="text:FinalPriceText" event-bind="click:showExplanation(VM, event)"></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="piDialogButtons">
+            <span class="piSaveState" data-bind="text:saveStateText"></span>
+            <button type="button" event-bind="click:closeInvoice">Zavřít</button>
+            <button type="button" class="piConfirmButton" data-bind="disabled:confirmDisabled; title:confirmTitle" event-bind="click:confirmInvoice">
+                <i class="fas fa-dolly"></i> Naskladnit
+            </button>
+        </div>
+
+        <!-- Vysvetleni vypoctu ceny -->
+        <div class="piExplainOverlay hidden" data-bind="class!.hidden:explainOpen">
+            <div class="piExplainBox">
+                <div class="whBatchDialogHead">
+                    <h4>Jak se došlo k výsledné ceně</h4>
+                    <button type="button" class="whBatchDialogClose" title="Zavřít" event-bind="click:hideExplanation"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="piExplainTitle" data-bind="text:explainTitle"></div>
+                <ul data-bind="itemsSource:explainLines" data-key="Key">
+                    <li class="lt-template" data-bind="text:Text"></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    lt.element("purchaseInvoiceDialog").withModel("app.purchaseInvoices.vm").attach(function () {
+
+        var vm = app.purchaseInvoices.vm;
+
+        this.closeInvoice = function () {
+            vm.closeInvoice();
+        };
+
+        this.headChanged = function (source) {
+            if (!vm.invoice) {
+                return;
+            }
+
+            lt.updateModelByForm(vm.invoice, source.closest(".piHead"));
+            vm.scheduleSave();
+        };
+
+        this.rowChanged = function (row, source) {
+            lt.updateModelByForm(row, source.closest(".piRow"));
+
+            if (source.getAttribute("update-model") === "MaterialName") {
+                vm.updateRowUnits(row);
+            }
+
+            vm.scheduleSave();
+        };
+
+        this.excludeRow = function (row) {
+            if (!confirm(
+                "Opravdu vyloučit tuto položku?\n\n" +
+                "Vyloučená položka:\n" +
+                " - nevstoupí do Elsy (nevznikne z ní šarže),\n" +
+                " - nebude mít podíl na rozpočítání ceny dopravy (doprava se rozpočítá jen mezi ostatní položky),\n" +
+                " - přestanou se pro ni řešit validace.\n\n" +
+                "Do kontroly součtu celkové ceny faktury se ale započítává dál.")) {
+                return;
+            }
+
+            vm.setRowExcluded(row, true);
+        };
+
+        this.includeRow = function (row) {
+            vm.setRowExcluded(row, false);
+        };
+
+        this.approveWarning = function (validationId) {
+            vm.approveWarning(validationId);
+        };
+
+        this.showExplanation = function (row, event) {
+            event.preventDefault();
+            vm.showExplanation(row);
+        };
+
+        this.hideExplanation = function () {
+            vm.hideExplanation();
+        };
+
+        this.confirmInvoice = function () {
+            vm.confirmInvoice();
+        };
+
+        this.attachSupplierSuggest = function (input) {
+            app.ui.autosuggest(input.parentElement, vm.getSupplierNames);
+        };
+
+        this.attachMaterialSuggest = function (input) {
+            app.ui.autosuggest(input.parentElement, app.warehouseActions.vm.searchMaterialNames);
+        };
+    });
+</script>

@@ -1,0 +1,326 @@
+﻿/* Seznam rozpracovanych faktur */
+
+.piList {
+    margin: 0 12px 14px 12px;
+    padding: 8px 10px;
+    border: 1px solid #f0d58a;
+    background: #fffbea;
+    border-radius: 4px;
+    max-width: 1100px;
+}
+
+.piListTitle {
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.piListRow {
+    display: grid;
+    grid-template-columns: 20px 130px minmax(160px, 1fr) minmax(160px, 1fr) 160px 30px;
+    gap: 8px;
+    align-items: center;
+    padding: 4px 4px;
+    border-bottom: 1px solid #f3e6b8;
+    cursor: pointer;
+}
+
+.piListRow:last-child {
+    border-bottom: none;
+}
+
+.piListRow:hover {
+    background: #fff3c4;
+}
+
+.piListActions {
+    text-align: right;
+}
+
+.piListActions i {
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+.piListActions i:hover {
+    opacity: 1;
+}
+
+.piIconError {
+    color: #c62828;
+}
+
+.piIconWarning {
+    color: #e0a100;
+}
+
+/* Dialog faktury */
+
+.whBatchDialog.piDialog {
+    width: 1150px;
+    position: relative;
+}
+
+.piDialog input,
+.piDialog select,
+.piDialog textarea {
+    background: #fff !important;
+    border: 1px solid #cfd4da;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 0.95em;
+    box-sizing: border-box;
+    box-shadow: none;
+    max-width: none;
+}
+
+.piDialog select {
+    padding: 4px 4px;
+}
+
+.piDialog input:focus,
+.piDialog select:focus,
+.piDialog textarea:focus {
+    outline: none;
+    border-color: #4a90d9;
+    box-shadow: 0 0 0 2px rgba(74, 144, 217, 0.15);
+}
+
+.piDialog input[disabled],
+.piDialog select[disabled],
+.piDialog textarea[disabled] {
+    background: #f5f5f5 !important;
+    color: #888;
+}
+
+.piDialog label {
+    font-size: 0.8em;
+    color: #777;
+    margin-bottom: 2px;
+}
+
+.piHead.form {
+    margin-bottom: 10px;
+    border-color: #ececec;
+}
+
+.piHead.form:hover {
+    box-shadow: none;
+}
+
+.piHeadGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 14px;
+}
+
+.piHead input,
+.piHead textarea {
+    width: 100%;
+}
+
+.piHead .autocomplete {
+    width: 100%;
+}
+
+.piHead input.piShort {
+    max-width: 160px;
+}
+
+.piAudit {
+    font-size: 0.8em;
+    color: #999;
+}
+
+.piOriginal {
+    font-size: 0.8em;
+    color: #888;
+    margin-top: 2px;
+}
+
+/* Problemy */
+
+.piIssues {
+    margin-bottom: 10px;
+}
+
+.piIssue {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    margin-bottom: 3px;
+    border-radius: 3px;
+}
+
+.piIssueError {
+    background: #fdecea;
+    color: #8e1c1c;
+}
+
+.piIssueWarning {
+    background: #fff6db;
+    color: #7a5a00;
+}
+
+.piIssueApproved {
+    background: #f3f3f3;
+    color: #888;
+}
+
+.piIssueText {
+    flex: 1;
+}
+
+.piApprovedInfo {
+    font-size: 0.8em;
+}
+
+.piNoIssues {
+    color: #2e7d32;
+    padding: 4px 8px;
+}
+
+/* Radky */
+
+.piRow {
+    border: 1px solid #e6e6e6;
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+}
+
+.piRow.piRowError {
+    border-left: 4px solid #c62828;
+}
+
+.piRow.piRowWarning {
+    border-left: 4px solid #e0a100;
+}
+
+.piRow.piRowExcluded {
+    opacity: 0.55;
+    background: #f7f7f7;
+}
+
+.piRowTitle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.piRowActions {
+    margin-left: auto;
+}
+
+.piExcludeIcon {
+    cursor: pointer;
+    color: #999;
+    font-size: 0.85em;
+}
+
+.piExcludeIcon:hover {
+    color: #666;
+}
+
+.piExcludedLabel {
+    font-weight: normal;
+    font-size: 0.8em;
+    color: #fff;
+    background: #999;
+    border-radius: 3px;
+    padding: 0 5px;
+}
+
+.piRowFields {
+    display: grid;
+    grid-template-columns: 150px minmax(280px, 1fr) 90px 70px 110px 120px;
+    gap: 8px;
+    align-items: start;
+}
+
+.piCell label {
+    display: block;
+}
+
+.piCell input,
+.piCell select {
+    width: 100%;
+}
+
+.piCell .autocomplete,
+.piHead .autocomplete {
+    display: block;
+    width: 100%;
+}
+
+.piCellFinal .piFinalPrice {
+    display: inline-block;
+    padding-top: 5px;
+    white-space: nowrap;
+}
+
+/* Tlacitka dialogu */
+
+.piDialogButtons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid #eee;
+    padding-top: 10px;
+    margin-top: 10px;
+}
+
+.piSaveState {
+    margin-right: auto;
+    color: #999;
+    font-size: 0.85em;
+}
+
+.piConfirmButton:not([disabled]) {
+    font-weight: bold;
+}
+
+/* Vysvetleni ceny */
+
+.piExplainOverlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+}
+
+.piExplainOverlay.hidden {
+    display: none;
+}
+
+.piExplainBox {
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.25);
+    padding: 12px 16px;
+    max-width: 640px;
+}
+
+.piExplainBox h4 {
+    margin: 0;
+}
+
+.piExplainTitle {
+    font-weight: bold;
+}
+
+.piExplainBox ul {
+    padding-left: 18px;
+}
+
+.piExplainNote {
+    font-size: 0.85em;
+    color: #b26a00;
+}

@@ -103,7 +103,7 @@
     </div>
 
     <!-- Upload souboru -->
-    <div lt-name="uploadDialog" class="whBatchDialogOverlay" event-bind="click:onUploadOverlayClick(this, event)">
+    <div lt-name="uploadDialog" class="whBatchDialogOverlay">
         <div class="whBatchDialog whBatchUploadDialog">
             <div class="whBatchDialogHead">
                 <h3>Naskladnění ze souboru</h3>
@@ -124,6 +124,9 @@
             </form>
         </div>
     </div>
+
+    <div replace-by="/UI/Controls/Inventory/WarehouseControls/WhActions/PurchaseInvoices/PurchaseInvoiceList.html"></div>
+    <div replace-by="/UI/Controls/Inventory/WarehouseControls/WhActions/PurchaseInvoices/PurchaseInvoiceDialog.html"></div>
 
     <div lt-name="batchList">
         
@@ -281,11 +284,13 @@
 
         this.closeUploadDialog = closeUploadDialog;
 
-        this.onUploadOverlayClick = function(overlay, event) {
-            if (event.target === overlay) {
+        app.purchaseInvoices.vm.onBatchesCreated(refreshBatchList);
+
+        uploadDialog.addEventListener("click", function(event) {
+            if (event.target === uploadDialog) {
                 closeUploadDialog();
             }
-        };
+        });
 
         this.onInvoiceFilePasted = function(fileUpload) {
 
@@ -295,9 +300,13 @@
                 throw new Error("Vyberte soubor k nahrání");
             }
 
-            app.warehouseActions.vm.importXlsInvoice(file, function() {
+            app.warehouseActions.vm.importXlsInvoice(file, function(invoiceId) {
                 closeUploadDialog();
-                refreshBatchList();
+                app.purchaseInvoices.vm.loadUnprocessed();
+
+                if (invoiceId) {
+                    app.purchaseInvoices.vm.openInvoice(invoiceId);
+                }
             });
 
             return false;
@@ -305,3 +314,4 @@
     });
 </script>
 <link href="/UI/Controls/Inventory/WarehouseControls/WhActions/BottomMaterialBatchesStyle.css" rel="stylesheet" />
+<link href="/UI/Controls/Inventory/WarehouseControls/WhActions/PurchaseInvoices/PurchaseInvoices.css" rel="stylesheet" />

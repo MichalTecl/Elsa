@@ -44,6 +44,11 @@ namespace Elsa.Commerce.Core.Warehouse
 
         IEnumerable<string> GetDeletionBlockReasons(int batchId);
 
+        /// <summary>
+        /// Vraci duvod, proc sarzi nelze smazat kvuli vazbe na fakturu s vice polozkami (jina sarze se stejnym InvoiceNr + SupplierId, ale jinym BatchKey), nebo null.
+        /// </summary>
+        string GetInvoiceDeletionBlockReason(BatchKey batchKey);
+
         IEnumerable<MaterialLevelModel> GetMaterialLevels(bool includeUnwatched = false);
 
         MaterialLevelModel GetMaterialLevel(int materialId);

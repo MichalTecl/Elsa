@@ -65,12 +65,35 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Entities\IPurchaseInvoice.cs" />
+    <Compile Include="Entities\IPurchaseInvoiceDocument.cs" />
+    <Compile Include="Entities\IPurchaseInvoiceRow.cs" />
+    <Compile Include="Entities\IPurchaseInvoiceValidation.cs" />
     <Compile Include="IInvoiceFileProcessor.cs" />
     <Compile Include="InvoiceFilesController.cs" />
     <Compile Include="InvoiceModelFactory.cs" />
     <Compile Include="InvoiceModelProcessor.cs" />
     <Compile Include="Model\InvoiceItem.cs" />
     <Compile Include="Model\InvoiceModel.cs" />
+    <Compile Include="Model\PurchaseInvoiceModels.cs" />
+    <Compile Include="PurchaseInvoicesController.cs" />
+    <Compile Include="PurchaseInvoices\InvoiceDocumentData.cs" />
+    <Compile Include="PurchaseInvoices\InvoiceValueParser.cs" />
+    <Compile Include="PurchaseInvoices\IPurchaseInvoiceRepository.cs" />
+    <Compile Include="PurchaseInvoices\PurchaseInvoiceBatchDeletionHandler.cs" />
+    <Compile Include="PurchaseInvoices\PurchaseInvoiceFacade.cs" />
+    <Compile Include="PurchaseInvoices\PurchaseInvoicePriceCalculator.cs" />
+    <Compile Include="PurchaseInvoices\PurchaseInvoiceRepository.cs" />
+    <Compile Include="PurchaseInvoices\PurchaseInvoiceTexts.cs" />
+    <Compile Include="PurchaseInvoices\Validation\InvoiceHeadValidator.cs" />
+    <Compile Include="PurchaseInvoices\Validation\InvoicePeriodValidator.cs" />
+    <Compile Include="PurchaseInvoices\Validation\InvoiceRowsValidator.cs" />
+    <Compile Include="PurchaseInvoices\Validation\InvoiceValidationResult.cs" />
+    <Compile Include="PurchaseInvoices\Validation\IPurchaseInvoiceValidator.cs" />
+    <Compile Include="PurchaseInvoices\Validation\MaterialMappingHistoryValidator.cs" />
+    <Compile Include="PurchaseInvoices\Validation\PriceDeviationValidator.cs" />
+    <Compile Include="PurchaseInvoices\Validation\PurchaseInvoiceValidationRunner.cs" />
+    <Compile Include="PurchaseInvoices\Validation\SupplierHistoryValidator.cs" />
     <Compile Include="Registry.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

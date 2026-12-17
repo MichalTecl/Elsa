@@ -26,6 +26,7 @@ using Elsa.Core.Entities.Commerce.Inventory;
 using Elsa.Core.Entities.Commerce.Inventory.Batches;
 using OfficeOpenXml.FormulaParsing.Excel.Functions.Math;
 using RobOrm.Core;
+using Robowire;
 
 namespace Elsa.Commerce.Core.Warehouse.Impl
 {
@@ -49,6 +50,7 @@ namespace Elsa.Commerce.Core.Warehouse.Impl
         private readonly IFixedCostRepository _fixedCostRepository;
         private readonly IRecipeRepository _recipeRepository;
         private readonly ICustomerRepository _customerRepository;
+        private readonly IServiceLocator _serviceLocator;
 
         public MaterialBatchFacade(
             ILog log,
@@ -68,7 +70,8 @@ namespace Elsa.Commerce.Core.Warehouse.Impl
             ISession session,
             IFixedCostRepository fixedCostRepository,
             IRecipeRepository recipeRepository,
-            ICustomerRepository customerRepository)
+            ICustomerRepository customerRepository,
+            IServiceLocator serviceLocator)
         {
             _log = log;
             _virtualProductFacade = virtualProductFacade;
@@ -88,6 +91,7 @@ namespace Elsa.Commerce.Core.Warehouse.Impl
             _fixedCostRepository = fixedCostRepository;
             _recipeRepository = recipeRepository;
             _customerRepository = customerRepository;
+            _serviceLocator = serviceLocator;
         }
 
         public void AssignOrderItemToBatch(int batchId, IPurchaseOrder order, long orderItemId, decimal assignmentQuantity, out string batchChangeWarnMessage)
@@ -558,6 +562,17 @@ namespace Elsa.Commerce.Core.Warehouse.Impl
                     throw new InvalidOperationException($"Není možné smazat šarži, protože je již součástí šarže {dependingBatchEntity.Batch.BatchNumber}");
                 }
 
+                var invoiceBlockReason = GetInvoiceDeletionBlockReason(new[] { batch.Batch });
+                if (invoiceBlockReason != null)
+                {
+                    throw new InvalidOperationException(invoiceBlockReason);
+                }
+
+                foreach (var deletionHandler in _serviceLocator.GetCollection<IMaterialBatchDeletionHandler>())
+                {
+                    deletionHandler.OnBatchDeleting(batchId);
+                }
+
                 var toDel = _database.SelectFrom<IMaterialBatchComposition>().Where(c => c.CompositionId == batchId).Execute().ToList();
                 
                 _database.DeleteAll(toDel);
@@ -595,6 +610,44 @@ namespace Elsa.Commerce.Core.Warehouse.Impl
         public IEnumerable<string> GetDeletionBlockReasons(int batchId)
         {
             throw new NotImplementedException();
+        }
+
+        public string GetInvoiceDeletionBlockReason(BatchKey batchKey)
+        {
+            return GetInvoiceDeletionBlockReason(_batchRepository.GetBatches(batchKey));
+        }
+
+        private string GetInvoiceDeletionBlockReason(IEnumerable<IMaterialBatch> batches)
+        {
+            var projectId = _session.Project.Id;
+
+            foreach (var batch in batches)
+            {
+                if (string.IsNullOrWhiteSpace(batch.InvoiceNr))
+                {
+                    continue;
+                }
+
+                var invoiceNr = batch.InvoiceNr;
+                var supplierId = batch.SupplierId;
+                var materialId = batch.MaterialId;
+                var batchNumber = batch.BatchNumber;
+
+                var otherInvoiceBatch = _database.SelectFrom<IMaterialBatch>()
+                    .Where(b => b.ProjectId == projectId)
+                    .Where(b => b.InvoiceNr == invoiceNr)
+                    .Execute()
+                    .Where(b => b.SupplierId == supplierId)
+                    .FirstOrDefault(b => (b.MaterialId != materialId) 
+                                         || !string.Equals(b.BatchNumber, batchNumber, StringComparison.InvariantCultureIgnoreCase));
+
+                if (otherInvoiceBatch != null)
+                {
+                    return $"Šarži nelze smazat, protože je součástí faktury {invoiceNr}, ze které vzniklo více šarží";
+                }
+            }
+
+            return null;
         }
         
         public IEnumerable<MaterialLevelModel> GetMaterialLevels(bool includeUnwatched = false)

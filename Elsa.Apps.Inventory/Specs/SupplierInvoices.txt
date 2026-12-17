@@ -11,26 +11,47 @@ logicke stavy PurchaseInvoice:
 2. zpracovana - sarze jiz byly vytvoreny
 
 
-Duplicity: fakturu povazujeme za jedinecnou v kombinaci cislo FA + dodavatel. Pokud tedy upladujeme fakturu, jejiz kombinace dodavatel + cislo FA uz existuje, bere se to jako update stavajici PurchaseInvoice. Update se tyka jen rozpracovanych faktur. Pokud je kandidatni faktura jiz zpracovana, proste se zalozi dalsi (a zalozeni sarzi se stejnym cislem FA pro stejneho dodavatele potom neprojde validaci)
+Duplicity: fakturu povazujeme za jedinecnou v kombinaci cislo FA + dodavatel. Pokud tedy upladujeme fakturu, jejiz kombinace dodavatel + cislo FA uz existuje, bere se to jako update stavajici PurchaseInvoice. Update se tyka jen rozpracovanych faktur. Pokud je kandidatni faktura jiz zpracovana, proste se zalozi dalsi (a zalozeni sarzi se stejnym cislem FA pro stejneho dodavatele potom vyhodi WARNING - viz validace)
+Pred updatem rozpracovane faktury se uzivatele zepta confirm dialog (server vrati zadost o potvrzeni, po potvrzeni se soubor nahraje znovu s allowUpdate=true).
+Pri updatu rozpracovane faktury se radky nenahrazuji, pokud to vypada, ze se nezmenily (zachovaji se tim uzivatelske upravy, exclude a schvalene warningy). Pri pochybnosti se radek radeji nahradi.
 
 !!! oh fuckup - zda se, ze bude treba zakazat mazani sarzi, ktere vznikly z faktury, ktera obsahuje vic nez jednu polozku. Ano, to je ted nutne - nemuzeme smazat jednu sarzi z faktury, podle ktere vzniklo vice sarzi... Dodatece pridame nastroje na reseni tohoto.
+Implementace zakazu: sarzi nelze smazat, pokud existuje jina MaterialBatch se stejnym InvoiceNr + SupplierId, ktera ma JINY BatchKey (tj. jiny material nebo jine cislo sarze).
+	- Segmenty jedne sarze maji stejny BatchKey, takze se navzajem neblokuji (jde smazat cela sarze i jednotlivy segment).
+	- Sarze s prazdnym InvoiceNr se neresi.
+	- Resi se jen nad MaterialBatch, bez vazby na tabulky faktur. Stejne pravidlo pro DeleteBatch(int) i DeleteBatch(BatchKey).
+	- Ve vypisu sarzi se promitne do CanDelete / NoDelReason (napr. "Šarže je součástí faktury X s více položkami").
+Stav faktury (rozpracovana / zpracovana) se nikde neuklada, odvozuje se z radku.
+
+Rucni naskladneni (dialog s plusem) zustava beze zmeny - nezaklada PurchaseInvoice.
+Opravneni: kdo muze nahrat fakturu (MaterialStockInApp), muze i spravovat rozpracovane faktury.
+XLS sablona se NEMENI.
+Entity nemaji ProjectId (projekty opoustime).
+Prakticky vse na fakture je v dialogu rucne editovatelne (vcetne meny).
 
 
 PurchaseInvoice
     Id : int
-	InvoiceNumber : string
-	IssueDt : string?
-	SupplierName : string?
+	InvoiceNumber : string?
+	VarSymbol : string?
+	IssueDt : string? -- datum z faktury; podle nej se nastavuje MaterialBatch.Created (jako dosud), na dobe potvrzeni nesejde
+	SupplierName : string? -- nazev dodavatele tak, jak je v dokumentu
+	SupplierId : Supplier.Id? -- dodavatel prirazeny uzivatelem nebo aut. rozpoznany - bud existuje Supplier s presne stejnym nazvem, nebo byl pro stejny SupplierName uz drive v nejake fakture vybran
+	
 	CurrencySymbol : string?
 	ShippingCostText : string?
 	TotalPriceText : string?
 	InsertDt : DateTime -- kdy byl zaznam vlozen
 	InsertUserId : User.Id -- kym byl vlozen
-	UpdateDt : DateTme? -- kdy byl naposeldy zmenen 
-	UpdateUserId: User.Id -- kym byl zmenen
+	UpdateDt : DateTime? -- kdy byl naposeldy zmenen 
+	UpdateUserId: User.Id? -- kym byl zmenen
 	Note : string? -- interni poznamka	
+	
+PurchaseInvoiceDocument -- samostatna tabulka, aby se binarni obsah nenacital pri vypisu faktur
+	Id : int
+	InvoiceId : PurchaseInvoice.Id
 	SourceDocumentName : string? -- nazev vstupniho dokumentu
-	SourceDocumentContent : byte[] ?  -- zde je ulozen obsah souboru, ze ktereho faktura vznikla. (zatim ten nas XLS, v budoucnu treba pdf)  
+	SourceDocumentContent : byte[]?  -- zde je ulozen obsah souboru, ze ktereho faktura vznikla. (zatim ten nas XLS, v budoucnu treba pdf)  
 	
 
 PurchaseInvoiceRow
@@ -45,9 +66,9 @@ PurchaseInvoiceRow
     UntaxedPriceText : string? -- z faktury, muze byt zmenen uzivatelem	
 	MaterialBatchId : MaterialBatch.Id -- reference na sarzi, ktera vznila z tohoto radku (nezapomenout, ze se tady musi nastavit null, pokud se sarze smaze)
 	ConfirmDt : DateTime? -- kdy doslo k uspesnemu vytvoreni sarze (MaterialBatch)
-	ConfirmUserId: User.Id? -- kdo spustil vytvoreni sarzi
+	ConfirmUserId : User.Id? -- kdo spustil vytvoreni sarzi
 	ExcludeDt : DateTime? -- EXCLUDE radku - muze byt, ze na fakture je neco, co vubec nema do Elsy vstoupit. Takovy radek teda muze user excludnout a uz se neresi zadne validace a nic dalsiho
-	ExcludeUSerId : User.Id 
+	ExcludeUserId : User.Id? 
 		
 	
 PurchaseInvoiceValidation
@@ -56,9 +77,9 @@ PurchaseInvoiceValidation
 	RowId : PurchaseInvoiceRow.Id? -- muze se tykat konkretniho radku faktury
 	Message : string
 	IsWarning : bool
-	AuthorId : User.Id
+	AuthorId : User.Id? -- user, ktery spustil validaci
 	DetectDt : DateTime
-	ResolveDt : DateTime? -- bud nebyl pri dalsi iteraci uz problem nalezen (byla opravena data), nebo slo je no warning a user jej approvnul. Dulezite je, aby vystup validatoru generoval pro stejny issue stejny text, takze se podle Message pozna, jestli jde o uz approvnuty warning, pripadne pokud uz vystup z vaidatoru tenhe problem neobsahuje, tak astavit resolve tomu konkretnimu problemu
+	ResolveDt : DateTime? -- bud nebyl pri dalsi iteraci uz problem nalezen (byla opravena data), nebo slo je no warning a user jej approvnul. Dulezite je, aby vystup validatoru generoval pro stejny issue stejny text, takze se podle Message pozna, jestli jde o uz approvnuty warning, pripadne pokud uz vystup z vaidatoru tenhe problem neobsahuje, tak astavit resolve tomu konkretnimu problemu. Problem se identifikuje kombinaci RowId + Message. Je v poradku, ze po zmene dat (a tedy i textu zpravy) se znovu varuje.
 	ResolveUserId : User.Id?
 	
 	
@@ -81,15 +102,80 @@ Krome validaci, ktere jsou logicky jasne a uz v systemu existuji neboi by mely, 
 
 
 ERROR: naskladnujete do mesice, kde uz existuje balicek ucetnich data
-WARNING: naskladnujete do jineho nez aktualniho mesice
+WARNING: naskladnujete do jineho nez aktualniho mesice (rozhoduje datum faktury; dosud to byla tvrda chyba "Lze naskladnit pouze v aktualnim mesici", meni se na warning)
 
 WARNING: jednotkova cena materialu je o XY% odlisna od minuleho naskladneni -- tady jde o to, ze se treba nekdo splete v desetinne carce a system by mel zachytit, ze co jsme minule kupovali za 10 kc/kg ted stoji 1 kc/kg nebo 100 kc/kg. Asi bych tam dal rekneme 10% jako threshold 
+	-> po review: cilem je chytit preklep (rad 10x), 10% by bylo prilis citlive. Threshold bude konstanta: warning, pokud je nova jednotkova cena vic nez 1,5x vyssi nebo nizsi nez minule (tj. > +50 % nebo < -33 %).
+	Porovnava se jednotkova cena v primarni mene a nominalni jednotce materialu, vcetne podilu dopravy, s posledni sarzi stejneho materialu. Pokud predchozi naskladneni neexistuje, nevaruje se.
 
 WARNING: stejny dodavatel v minulosti pouzival jinou menu
 
 WARNING: Stejny dodavatel v minulosti pouzival cenu dopravy, ale ted je nula
 
 WARNING: Stejny nazev materialu od dodavatele byl v minulosti prirazen k jinemu materialu v Else 
+
+WARNING: sarze se stejnym cislem FA pro stejneho dodavatele uz existuje (kontroluje se nad MaterialBatch.InvoiceNr + SupplierId, aby se chytly i stare a rucne zadane sarze). Jen warning, protoze vic MaterialBatch se stejnou FA muze byt validne vic "segmentu" jedne sarze.
+
+Rozpocitani dopravy: cena dopravy se rozpocita jen mezi nevyloucene radky (excluded radky nedostanou zadny podil). Kontrola "soucet polozek + doprava = celkova cena" ale porovnava vsechny radky faktury vcetne vyloucenych, protoze celkova cena na fakture je obsahuje.
  	
 	
-MaterialBatch dostane novy sloupec PurchaseInvoiceRowId : PurchaseInvoiceRow.Id?	
+
+
+UI - DIALOG FAKTURY
+===================
+
+Hlavicka (vse editovatelne):
+	InvoiceNumber - textbox
+	VarSymbol - textbox
+	IssueDt - datum
+	Dodavatel - input s naseptavacem; zobrazuje GetSupplierById(SupplierId).Name ?? SupplierName
+	CurrencySymbol - textbox
+	Vsechny ceny (doprava, celkova cena) - editovatelne, default je vstup z FA
+	Note - volny text
+	Mene vyrazne: "Založil/a ... , naposledy změnil/a ..."
+
+Radky (nelze pridavat ani mazat, jen exclude / include):
+	SupplierMaterialIdentifier - nemenne, zobrazeno jako nadpis polozky
+	Cislo sarze - editovatelne; pokud se lisi od SupplierBatchIdentifier, ukaze se puvodni hodnota jako drobna poznamka
+	Material - input s naseptavacem jako jinde v Else
+	AmountText - editovatelne
+	UnitSymbol - dropdown
+	Cena polozky (UntaxedPriceText) - editovatelna
+	Vysledna cena - NEMENNE policko s konecnou cenou po konverzi do CZK a rozpocitani dopravy.
+		Na kliknuti dialog se symbolickym vypoctem, jak se k cislu doslo, napr. (100 EUR = 2400 CZK) * (podil na celkove cene = 0.15) ...
+		Pozn.: konverze meny pouziva aktualni kurz (GetCurrencyRate bez data), ne kurz ke dni faktury - zustava tak jako dosud. Cena v dialogu je tedy podle dnesniho kurzu a definitivni se urci az pri vytvoreni sarzi.
+	Tlacitko Exclude / Include - pri Exclude confirm s vysvetlenim vedlejsich ucinku (radek nevstoupi do Elsy, nedostane podil na doprave, prestanou se pro nej resit validace), at si user rekne, jestli to fakt chce.
+
+Ukladani a akce dialogu (zmeneno po prvnim testu):
+	Kazda zmena pole se ukada okamzite (text po opusteni pole, select / datum / vyber z naseptavace / exclude hned) a hned probehne validace.
+	Po ulozeni se obnovi problemy, vysledne ceny a stav tlacitka "Naskladnit" - inputy se neprekresluji.
+	Neznamy dodavatel / material ulozeni neblokuje, nahlasi ho validace.
+	"Naskladnit" - aktivni jen pokud nejsou zadne nevyresene issues a neprobiha ukladani; vytvori sarze.
+	Tlacitko "Uložit" ani potvrzovani neulozenych zmen uz neni.
+
+UI - SEZNAM ROZPRACOVANYCH FAKTUR
+=================================
+V tabu Naskladneni nad vypisem sarzi, viditelny jen pokud nejake rozpracovane faktury existuji.
+Sloupce:
+	Datum posledni zmeny | Kdo na tom naposledy delal | Dodavatel | Cislo FA | Symbol, jestli ma warnings / errors (bez issues se nezobrazuje nic)
+Akce: otevrit do dialogu faktury, smazat.
+
+
+POZNAMKY K IMPLEMENTACI
+=======================
+- Vse je v projektu Elsa.Apps.Invoices: Entities (IPurchaseInvoice, IPurchaseInvoiceRow, IPurchaseInvoiceValidation, IPurchaseInvoiceDocument),
+  PurchaseInvoices (repository, facade, vypocet cen), PurchaseInvoices.Validation (validatory), PurchaseInvoicesController.
+- PurchaseInvoiceRow ma navic SortOrder (poradi radku na fakture) - potreba pro parovani radku pri opakovanem uploadu.
+- PurchaseInvoiceDocument uklada obsah souboru jako Base64 do NVARCHAR(MAX) (SourceDocumentContentBase64) - RobOrm nema overenou podporu byte[].
+  Pri kazdem uploadu se pridava novy dokument (historie uploadu).
+- PurchaseInvoiceRow.MaterialBatchId je zamerne bez navigacni property (bez FK). Pri smazani sarze ho nuluje PurchaseInvoiceBatchDeletionHandler
+  (Commerce.Core: IMaterialBatchDeletionHandler, sbirano pres Collect a volano z MaterialBatchFacade.DeleteBatch).
+- Hodnoty na fakture jsou text; desetinna carka i tecka jsou akceptovany. IssueDt se uklada jako yyyy-MM-dd.
+- Pri opakovanem uploadu rozpracovane faktury se hlavicka prepise hodnotami z dokumentu (poznamka zustava). Radek se zachova, pokud na stejne pozici
+  sedi oznaceni polozky, sarze od dodavatele, mnozstvi, jednotka i cena - jinak se nahradi.
+- Validatory: InvoiceHeadValidator, InvoiceRowsValidator (puvodni kontroly z importu XLS a z ulozeni sarze), InvoicePeriodValidator (ucetni balicek + aktualni mesic),
+  PriceDeviationValidator (1,5x), SupplierHistoryValidator (mena - podle posledni sarze dodavatele, doprava - podle zpracovanych faktur, duplicitni FA),
+  MaterialMappingHistoryValidator.
+- Schvaleny warning = ResolveUserId != null. Automaticky vyreseny problem = ResolveDt != null a ResolveUserId == null.
+- Dialog uklada kazdou zmenu okamzite (viz UI - DIALOG FAKTURY).
+

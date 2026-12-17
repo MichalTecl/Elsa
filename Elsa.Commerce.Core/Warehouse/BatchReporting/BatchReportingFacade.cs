@@ -194,6 +194,16 @@ namespace Elsa.Commerce.Core.Warehouse.BatchReporting
                     //b.NoDelReason = _batchFacade.GetDeletionBlockReasons(b.BatchId).FirstOrDefault();
                     b.CanDelete = !(b.HasStockEvents || b.NumberOfCompositions > 0 || b.NumberOfOrders > 0 || b.NumberOfSaleEvents > 0);
 
+                    if (b.CanDelete && !string.IsNullOrWhiteSpace(b.InvoiceNumber))
+                    {
+                        var invoiceBlockReason = _batchFacade.GetInvoiceDeletionBlockReason(b.BatchKey);
+                        if (invoiceBlockReason != null)
+                        {
+                            b.CanDelete = false;
+                            b.NoDelReason = invoiceBlockReason;
+                        }
+                    }
+
                     if (b.HasStockEvents)
                     {
                         PopulateStockEventCounts(b);

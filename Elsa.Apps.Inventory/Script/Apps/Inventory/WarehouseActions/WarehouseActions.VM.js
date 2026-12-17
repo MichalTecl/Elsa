@@ -158,9 +158,24 @@ app.warehouseActions.ViewModel = app.warehouseActions.ViewModel || function() {
             return;
         }
         
-        lt.api("/invoiceFiles/uploadInvoiceFile").formData(file.name, file).post(function(response) {
-            callback();
-        });
+        var upload = function(allowUpdate) {
+            lt.api("/invoiceFiles/uploadInvoiceFile")
+                .query({ "allowUpdate": allowUpdate })
+                .formData(file.name, file)
+                .post(function(result) {
+                    if (result && result.RequiresUpdateConfirmation) {
+                        if (confirm(result.ConfirmationMessage)) {
+                            upload(true);
+                        }
+
+                        return;
+                    }
+
+                    callback(result ? result.InvoiceId : null);
+                });
+        };
+
+        upload(false);
     };
 
     setTimeout(loadMaterialNames, 0);

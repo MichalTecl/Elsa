@@ -218,6 +218,7 @@
     <Compile Include="Warehouse\BatchReporting\IBatchReportingFacade.cs" />
     <Compile Include="Warehouse\IBatchKeyResolver.cs" />
     <Compile Include="Warehouse\IBatchPriceBulkProvider.cs" />
+    <Compile Include="Warehouse\IMaterialBatchDeletionHandler.cs" />
     <Compile Include="Warehouse\IMaterialBatchFacade.cs" />
     <Compile Include="Warehouse\IMaterialBatchRepository.cs" />
     <Compile Include="Warehouse\Impl\MaterialBatchFacade.cs" />

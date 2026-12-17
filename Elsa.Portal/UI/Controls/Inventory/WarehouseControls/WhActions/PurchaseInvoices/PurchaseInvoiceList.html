@@ -1,0 +1,38 @@
+﻿<div id="purchaseInvoiceList" class="piList hidden" data-bind="class!.hidden:hasUnprocessed">
+    <div class="piListTitle">Rozpracované faktury</div>
+
+    <div data-bind="itemsSource:unprocessed" data-key="Id">
+        <div class="piListRow lt-template" title="Otevřít fakturu" event-bind="click:openInvoice(Id)">
+            <div class="piListIssues">
+                <i class="fas fa-exclamation-triangle piIconWarning" data-bind="class!.hidden:HasIssues; title:IssuesTitle"></i>
+            </div>
+            <div data-bind="text:LastChangeDt"></div>
+            <div data-bind="text:LastChangeUser"></div>
+            <div data-bind="text:Supplier"></div>
+            <div data-bind="text:InvoiceNumber"></div>
+            <div class="piListActions">
+                <i class="far fa-trash-alt faButton" title="Smazat fakturu" event-bind="click:deleteInvoice(VM, event)"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    lt.element("purchaseInvoiceList").withModel("app.purchaseInvoices.vm").attach(function () {
+
+        this.openInvoice = function (invoiceId) {
+            app.purchaseInvoices.vm.openInvoice(invoiceId);
+        };
+
+        this.deleteInvoice = function (invoice, event) {
+            event.stopPropagation();
+
+            var supplier = invoice.Supplier ? " (" + invoice.Supplier + ")" : "";
+            if (!confirm("Opravdu smazat rozpracovanou fakturu " + (invoice.InvoiceNumber || "bez čísla") + supplier + "?")) {
+                return;
+            }
+
+            app.purchaseInvoices.vm.deleteInvoice(invoice.Id);
+        };
+    });
+</script>

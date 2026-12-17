@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.IO;
 using System.Web.Routing;
 using Elsa.Apps.Inventory;
 using Elsa.Apps.Invoices.Model;
@@ -18,32 +13,48 @@ namespace Elsa.Apps.Invoices
     [Controller("InvoiceFiles")]
     public class InvoiceFilesController : ElsaControllerBase
     {
-        private readonly InvoiceModelFactory m_invoiceModelFactory;
-        private readonly IInvoiceFileProcessor m_invoiceFileProcessor;
+        private readonly InvoiceModelFactory _invoiceModelFactory;
+        private readonly IInvoiceFileProcessor _invoiceFileProcessor;
 
         public InvoiceFilesController(IWebSession webSession, ILog log, InvoiceModelFactory invoiceModelFactory, IInvoiceFileProcessor invoiceFileProcessor) : base(webSession, log)
         {
-            m_invoiceModelFactory = invoiceModelFactory;
-            m_invoiceFileProcessor = invoiceFileProcessor;
+            _invoiceModelFactory = invoiceModelFactory;
+            _invoiceFileProcessor = invoiceFileProcessor;
         }
 
         public FileResult GetTemplate()
         {
             EnsureUserRight(InventoryUserRights.MaterialStockInApp);
 
-            return new FileResult("sablona_faktura.xlsx", XlsxSerializer.Instance.Serialize(m_invoiceModelFactory.Create()));
+            return new FileResult("sablona_faktura.xlsx", XlsxSerializer.Instance.Serialize(_invoiceModelFactory.Create()));
         }
 
-        public void UploadInvoiceFile(RequestContext context)
+        /// <summary>
+        /// Nahraje XLS faktury a zalozi / aktualizuje rozpracovanou dodavatelskou fakturu.
+        /// Aktualizace existujici rozpracovane faktury jen s query parametrem allowUpdate=true, jinak vrati zadost o potvrzeni.
+        /// </summary>
+        public InvoiceUploadResult UploadInvoiceFile(RequestContext context)
         {
             EnsureUserRight(InventoryUserRights.MaterialStockInApp);
 
             var file = context.HttpContext.Request.Files[0];
-            
-            var deserializedModel = XlsxSerializer.Instance.Deserialize<InvoiceModel>(file.InputStream);
 
-            m_invoiceFileProcessor.ProcessFile(deserializedModel);
+            byte[] content;
+            using (var buffer = new MemoryStream())
+            {
+                file.InputStream.CopyTo(buffer);
+                content = buffer.ToArray();
+            }
+
+            InvoiceModel deserializedModel;
+            using (var stream = new MemoryStream(content))
+            {
+                deserializedModel = XlsxSerializer.Instance.Deserialize<InvoiceModel>(stream);
+            }
+
+            var allowUpdate = "true".Equals(context.HttpContext.Request.QueryString["allowUpdate"], System.StringComparison.InvariantCultureIgnoreCase);
+
+            return _invoiceFileProcessor.ProcessFile(deserializedModel, Path.GetFileName(file.FileName), content, allowUpdate);
         }
-
     }
 }

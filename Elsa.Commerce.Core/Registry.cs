@@ -73,6 +73,8 @@ namespace Elsa.Commerce.Core
 
             setup.Collect<IShipmentRequestDocumentGenerator>();
 
+            setup.Collect<IMaterialBatchDeletionHandler>();
+
             setup.For<ShipmentRequestGeneratorFactory>().Use<ShipmentRequestGeneratorFactory>();
             setup.For<IOrderPaymentHelper>().Use<OrderPaymentHelper>();
         }

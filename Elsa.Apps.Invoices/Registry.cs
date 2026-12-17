@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Elsa.Apps.Invoices.PurchaseInvoices;
+using Elsa.Apps.Invoices.PurchaseInvoices.Validation;
 using Robowire;
 
 namespace Elsa.Apps.Invoices
@@ -13,6 +10,20 @@ namespace Elsa.Apps.Invoices
         {
             setup.For<InvoiceModelFactory>().Use<InvoiceModelFactory>();
             setup.For<IInvoiceFileProcessor>().Use<InvoiceModelProcessor>();
+
+            setup.For<IPurchaseInvoiceRepository>().Use<PurchaseInvoiceRepository>();
+            setup.For<PurchaseInvoicePriceCalculator>().Use<PurchaseInvoicePriceCalculator>();
+            setup.For<PurchaseInvoiceValidationRunner>().Use<PurchaseInvoiceValidationRunner>();
+            setup.For<PurchaseInvoiceFacade>().Use<PurchaseInvoiceFacade>();
+            setup.For<PurchaseInvoiceBatchDeletionHandler>().Use<PurchaseInvoiceBatchDeletionHandler>();
+
+            setup.Collect<IPurchaseInvoiceValidator>();
+            setup.For<InvoiceHeadValidator>().Use<InvoiceHeadValidator>();
+            setup.For<InvoiceRowsValidator>().Use<InvoiceRowsValidator>();
+            setup.For<InvoicePeriodValidator>().Use<InvoicePeriodValidator>();
+            setup.For<PriceDeviationValidator>().Use<PriceDeviationValidator>();
+            setup.For<SupplierHistoryValidator>().Use<SupplierHistoryValidator>();
+            setup.For<MaterialMappingHistoryValidator>().Use<MaterialMappingHistoryValidator>();
         }
     }
 }

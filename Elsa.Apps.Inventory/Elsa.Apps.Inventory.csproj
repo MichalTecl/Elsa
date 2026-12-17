@@ -140,6 +140,7 @@
   <ItemGroup>
     <Content Include="Script\Apps\Inventory\BatchOverview\BatchesOverviewVM.js" />
     <Content Include="Script\Apps\Inventory\Material\MaterialHelper.js" />
+    <Content Include="Script\Apps\Inventory\PurchaseInvoices\PurchaseInvoices.VM.js" />
     <Content Include="Script\Apps\Inventory\VirtualProducts\VirtualProductsVM.js" />
     <Content Include="Script\Apps\Inventory\WarehouseActions\StockEvents.VM.js" />
     <Content Include="Script\Apps\Inventory\WarehouseActions\WarehouseActions.VM.js" />
@@ -155,6 +156,9 @@
     <Content Include="UI\Controls\Inventory\VirtualProducts.html" />
     <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\BottomMaterialBatchesEdit.html" />
     <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\BottomMaterialBatchesStyle.css" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\PurchaseInvoices\PurchaseInvoiceDialog.html" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\PurchaseInvoices\PurchaseInvoiceList.html" />
+    <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\PurchaseInvoices\PurchaseInvoices.css" />
     <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\StockEventsEditor.html" />
     <Content Include="UI\Controls\Inventory\WarehouseControls\WhActions\StockEventThrashActionButton.html" />
     <Content Include="UI\Pages\Inventory\WhEvents.html" />
