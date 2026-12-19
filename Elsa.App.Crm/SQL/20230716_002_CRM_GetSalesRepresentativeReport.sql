@@ -44,10 +44,24 @@ BEGIN
 
 	/******** DATASET 1: Přehled všech VO partnerů - s porovnáním za minulá období */
 
-	DECLARE @monthsdiff INT = DATEDIFF(month, @startDt, @endDt);
+	-- @startDt a @endDt jsou kalendarni dny (vcetne). Dale se pracuje s intervaly [zacatek, konec),
+	-- kde konec je pulnoc dne nasledujiciho po poslednim dni obdobi, aby se zapocital cely posledni den.
+	SET @startDt = CAST(CAST(@startDt AS DATE) AS DATETIME);
+	SET @endDt = DATEADD(day, 1, CAST(CAST(@endDt AS DATE) AS DATETIME));
 
-	DECLARE @prevPeriodStartDt DATETIME = DATEADD(month, -1 * (@monthsDiff + 1), @startDt);
-	DECLARE @prevPeriodEndDt DATETIME = DATEADD(month, -1 * (@monthsDiff + 1), @endDt);
+	-- Predchozi kalendarni obdobi: stejne obdobi posunute o nejmensi pocet mesicu (aspon 1), pri kterem se
+	-- se sledovanym prekryva nejvyse o jeden den; pripadny presah se orizne.
+	-- (1.1.-31.3. -> 1.10.-31.12.; 1.4.-30.6. -> 1.1.-31.3.; 9.11.-9.12. -> 9.10.-8.11.)
+	DECLARE @monthsdiff INT = DATEDIFF(month, @startDt, @endDt) - 1;
+	IF @monthsdiff < 1
+		SET @monthsdiff = 1;
+	WHILE DATEADD(month, -1 * @monthsdiff, @endDt) > DATEADD(day, 1, @startDt)
+		SET @monthsdiff = @monthsdiff + 1;
+
+	DECLARE @prevPeriodStartDt DATETIME = DATEADD(month, -1 * @monthsdiff, @startDt);
+	DECLARE @prevPeriodEndDt DATETIME = DATEADD(month, -1 * @monthsdiff, @endDt);
+	IF @prevPeriodEndDt > @startDt
+		SET @prevPeriodEndDt = @startDt;
 
 	DECLARE @prevYearPerStart DATETIME = DATEADD(year, -1, @startDt);
 	DECLARE @prevYearPerEnd   DATETIME = DATEADD(year, -1, @endDt);
@@ -60,7 +74,7 @@ BEGIN
 	SELECT 2 S, 'OZ', @ozName) x
 	ORDER BY S;
 
-	SELECT Title, CONVERT(varchar(7), St, 111) S, CONVERT(varchar(7), En, 111) E
+	SELECT Title, CONVERT(varchar(10), St, 104) S, CONVERT(varchar(10), DATEADD(day, -1, En), 104) E
 	FROM
 		(SELECT 1 S, N'Sledované' Title , @startDt St, @endDt En UNION
 		SELECT 2 S, N'Předchozí kalendářně' Title, @prevPeriodStartDt St, @prevPeriodEndDt En UNION
@@ -75,13 +89,10 @@ BEGIN
 			   SUM(x.VOC) VOC,
 			   SUM(x.MOC) MOC
 		FROM (
+			-- Objednavka se zapocita do kazdeho obdobi, do ktereho spada (obdobi se mohou prekryvat,
+			-- napr. u rocniho obdobi je predchozi kalendarni i sezonni obdobi totozne)
 			SELECT c.CustomerId,
-				CASE 
-					WHEN (po.PurchaseDate BETWEEN @startDt ANd @endDt)                     THEN 'Sledovane'
-					WHEN (po.PurchaseDate BETWEEN @prevPeriodStartDt AND @prevPeriodEndDt) THEN 'MinuleKal'
-					WHEN (po.PurchaseDate BETWEEN @prevYearPerStart AND @prevYearPerEnd)   THEN 'MinuleSez'
-					ELSE NULL
-				END Obd,	
+				obdobi.Obd,
 			po.PurchaseDate, po.OrderNumber, itemsPrice.price MOC,  po.Price - priceElements.ttl VOC
 			  FROM #custOrders co
 			  JOIN PurchaseOrder po ON (co.Id = po.Id)
@@ -93,7 +104,10 @@ BEGIN
 						FROM vwPriceElements pe
 						WHERE pe.TypeName NOT IN ('percent_discount')
 						GROUP BY pe.PurchaseOrderId) priceElements ON (priceElements.PurchaseOrderId = po.Id)
-		 ) x WHERE x.Obd IS NOT NULL
+			  JOIN (VALUES ('Sledovane', @startDt, @endDt),
+			               ('MinuleKal', @prevPeriodStartDt, @prevPeriodEndDt),
+			               ('MinuleSez', @prevYearPerStart, @prevYearPerEnd)) obdobi (Obd, St, En) ON (po.PurchaseDate >= obdobi.St AND po.PurchaseDate < obdobi.En)
+		 ) x
 		GROUP BY x.CustomerId,
 			   x.Obd)
 		SELECT sr.PublicName SalesRepName, 
@@ -114,7 +128,7 @@ BEGIN
 		  LEFT JOIN cte Sledovane ON (Sledovane.CustomerId = c.Id AND Sledovane.Obd = 'Sledovane')
 		  LEFT JOIN cte MinuleKal ON (MinuleKal.CustomerId = c.Id AND MinuleKal.Obd = 'MinuleKal')
 		  LEFT JOIN cte MinuleSez ON (MinuleSez.CustomerId = c.Id AND MinuleSez.Obd = 'MinuleSez')
-	    ORDER BY c.Name;
+	    ORDER BY Sledovane.VOC DESC, c.Name;
 
 
 

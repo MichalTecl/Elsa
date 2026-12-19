@@ -267,6 +267,20 @@ namespace Elsa.Apps.Invoices.PurchaseInvoices
                 .ToList();
         }
 
+        /// <summary>
+        /// Otevreni faktury v dialogu - rozpracovana faktura se pri kazdem otevreni znovu zvaliduje
+        /// (od minula se mohlo zmenit neco mimo fakturu - materialy, sarze, dodavatele, ucetni balicky...)
+        /// </summary>
+        public PurchaseInvoiceDetailModel OpenDetail(int invoiceId)
+        {
+            if (!_repository.IsProcessed(invoiceId))
+            {
+                _validationRunner.Validate(invoiceId);
+            }
+
+            return GetDetail(invoiceId);
+        }
+
         public PurchaseInvoiceDetailModel GetDetail(int invoiceId)
         {
             var invoice = _repository.GetInvoice(invoiceId) ?? throw new InvalidOperationException("Faktura neexistuje");

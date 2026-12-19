@@ -9,6 +9,7 @@ using Robowire.RoboApi;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -55,8 +56,10 @@ namespace Elsa.App.Crm.Controllers
             if (salesRepId != null)
                 salesRepName = $"OZ {_salesReps.GetSalesRepresentatives(null).FirstOrDefault(sr => sr.Id == salesRepId)?.PublicName}";
 
-            var from = DateTime.Parse(dtFrom);
-            var to = DateTime.Parse(dtTo);
+            // Prohlizec posila datumy jako ISO retezec v UTC (pole <input type="date"> vraci pulnoc UTC zvoleneho dne).
+            // Bereme proto kalendarni den v UTC - ten, ktery uzivatel vidi ve formulari; den "do" je vcetne.
+            var from = ParseReportDate(dtFrom);
+            var to = ParseReportDate(dtTo);
 
             // CRM_GetSalesRepresentativeReport(@salesRepId INT, @startDt DATETIME, @endDt DATETIME)
             var ds = _datasetLoader.Execute("CRM_GetSalesRepresentativeReport", new Dictionary<string, object> {
@@ -76,6 +79,11 @@ namespace Elsa.App.Crm.Controllers
                                 
                 return new FileResult($"Všichni VO - {salesRepName} - {from:dd.MM.yyyy}-{to:dd.MM.yyyy}.xlsx", report.GetBytes());
             }
+        }
+
+        private static DateTime ParseReportDate(string value)
+        {
+            return DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal).Date;
         }
 
         public IEnumerable<SalesRepresentativeModel> GetSalesReps() 

@@ -33,7 +33,7 @@ namespace Elsa.Apps.Invoices
         {
             EnsureUserRight(InventoryUserRights.MaterialStockInApp);
 
-            return _facade.GetDetail(invoiceId);
+            return _facade.OpenDetail(invoiceId);
         }
 
         public PurchaseInvoiceDetailModel SaveInvoice(PurchaseInvoiceSaveRequest request)

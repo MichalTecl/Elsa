@@ -23,7 +23,7 @@ namespace Elsa.JobLauncher
             StartupLog.Write("Main");
 
             Console.WriteLine("Checking for another instances...");
-            SingleInstanceBlock.EnsureSignleInstance("elsa_job_launcher");
+            SingleInstanceBlock.EnsureSignleInstance(@"Global\elsa_job_launcher");
             StartupLog.Write("Single instance check done");
             Console.WriteLine("Starting...");
 

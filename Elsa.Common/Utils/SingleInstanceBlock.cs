@@ -9,20 +9,21 @@ namespace Elsa.Common.Utils
 {
     public class SingleInstanceBlock
     {
-        private static Mutex s_mutex = null;
+        private static Mutex _mutex = null;
 
         public static void EnsureSignleInstance(string mutname) 
         {
-            if (s_mutex != null)
+            if (_mutex != null)
             {
                 throw new InvalidOperationException("Mutex already created");
             }
 
-            s_mutex = new Mutex(true, mutname, out var thisIsTheSingleInstance);
+            _mutex = new Mutex(true, mutname, out var thisIsTheSingleInstance);
             if (!thisIsTheSingleInstance)
             {
-                Console.WriteLine("Another instance of the application is already running");
-                return;
+                _mutex.Dispose();
+                _mutex = null;
+                throw new InvalidOperationException("Another instance of the application is already running");
             }
         }
     }
